@@ -29,6 +29,7 @@
     --accent-bright: #c4b5fd;
     --accent-dim: rgba(124, 58, 237, 0.14);
     --accent-border: rgba(139, 92, 246, 0.44);
+    --cyan-rim: #38bdf8;
     --green: #4cc38a;
     --green-dim: rgba(76, 195, 138, 0.14);
 
@@ -77,6 +78,19 @@
     padding: 0 24px;
   }
 
+  /* ---------- Architectural Ribbed Obsidian Backdrop ---------- */
+  .bg-ribs {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 70% 48% at 68% 18%, rgba(124, 58, 237, 0.13) 0%, transparent 65%),
+      repeating-linear-gradient(112deg, rgba(255, 255, 255, 0.018) 0px, rgba(255, 255, 255, 0.018) 1px, transparent 1px, transparent 42px);
+    mask-image: radial-gradient(ellipse 88% 82% at 50% 35%, #000 30%, rgba(0, 0, 0, 0.28) 76%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 88% 82% at 50% 35%, #000 30%, rgba(0, 0, 0, 0.28) 76%, transparent 100%);
+  }
+
   /* ---------- Top Scroll Progress Bar ---------- */
   .scroll-progress {
     position: fixed;
@@ -97,7 +111,7 @@
     position: sticky;
     top: 0;
     z-index: 50;
-    background: rgba(3, 3, 7, 0.78);
+    background: rgba(3, 3, 7, 0.8);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     border-bottom: 1px solid var(--border);
@@ -139,14 +153,14 @@
   .nav-links {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
   }
   .nav-link {
     position: relative;
     display: inline-flex;
     align-items: center;
     min-height: 40px;
-    padding: 0 13px;
+    padding: 0 12px;
     font-size: 13.5px;
     font-weight: 500;
     color: var(--text-2);
@@ -162,7 +176,7 @@
     bottom: 7px;
     height: 1.5px;
     border-radius: 999px;
-    background: linear-gradient(90deg, var(--accent-soft), var(--accent-bright));
+    background: linear-gradient(90deg, var(--accent-soft), var(--cyan-rim));
     transform: scaleX(0);
     transform-origin: center;
     transition: transform 220ms var(--ease-out);
@@ -199,7 +213,7 @@
     transition: transform 260ms var(--ease-spring);
   }
   .btn[download]:hover svg { transform: translateY(2.5px); }
-  .btn[href="#preview"]:hover svg { transform: translateX(4px); }
+  .btn[href="#architecture"]:hover svg { transform: translateX(4px); }
   .btn[href*="discord"]:hover svg { transform: rotate(-9deg) scale(1.1); }
   .copy-btn:hover .copy-ico-clip { transform: translateY(-1px) scale(1.08); }
 
@@ -265,7 +279,7 @@
     transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out);
   }
   .btn-conic-wrap:hover::after {
-    opacity: 0.86;
+    opacity: 0.88;
     transform: scale(1.06);
   }
   .btn-conic-ring {
@@ -334,244 +348,94 @@
     to { transform: translate(-50%, -50%) scale(3.2); opacity: 0; }
   }
 
-  /* ---------- Hero Section (Uncropped Full 3D Obsidian Prism) ---------- */
+  /* ---------- Asymmetric Split Hero (Fits 100% Above Fold with 2-Toggle Card) ---------- */
   main { position: relative; z-index: 1; }
   .hero {
     position: relative;
+    min-height: min(760px, calc(100dvh - 64px));
     padding: 56px 0 64px;
     display: flex;
-    flex-direction: column;
     align-items: center;
-    overflow: hidden;
     border-bottom: 1px solid var(--border);
   }
-  .hero-ambient {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-    overflow: hidden;
-  }
-  .hero-ambient-glow {
-    position: absolute;
-    left: 50%;
-    top: 38%;
-    width: 820px;
-    height: 480px;
-    transform: translate(-50%, -50%);
-    background: radial-gradient(ellipse at center, rgba(124, 58, 237, 0.2) 0%, rgba(124, 58, 237, 0.05) 45%, transparent 72%);
-    filter: blur(36px);
-  }
-
-  .hero-inner {
-    position: relative;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+    gap: 48px;
     align-items: center;
   }
 
-  .hero-emblem {
-    position: relative;
-    width: 72px;
-    height: 72px;
-    border-radius: 18px;
-    padding: 1.5px;
-    margin-bottom: 24px;
-    isolation: isolate;
-    overflow: hidden;
-    box-shadow: 0 18px 48px -10px rgba(124, 58, 237, 0.52);
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font: 500 11.5px/1 var(--mono);
+    letter-spacing: 0.06em;
+    color: var(--text-2);
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+    margin-bottom: 22px;
   }
-  .hero-emblem-ring {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 190%;
-    aspect-ratio: 1;
-    background: conic-gradient(from 0deg, rgba(255,255,255,0.12) 0deg 180deg, #8b5cf6 245deg, #e9d5ff 285deg, #38bdf8 320deg, rgba(255,255,255,0.12));
-    transform: translate(-50%, -50%) rotate(0deg);
-    animation: conic-spin 6s linear infinite;
-    z-index: -1;
-  }
-  .hero-emblem-inner {
-    width: 100%;
-    height: 100%;
-    border-radius: 16.5px;
-    background: #0b0c13;
-    display: grid;
-    place-items: center;
-    padding: 10px;
-  }
-  .hero-emblem-inner img {
-    width: 100%;
-    height: 100%;
-    border-radius: 10px;
-    object-fit: cover;
+  .hero-badge .dot-live {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px rgba(76, 195, 138, 0.7);
   }
 
   h1.hero-title {
-    font: 600 clamp(2.55rem, 5.4vw, 4.35rem)/1.05 var(--display);
+    font: 600 clamp(2.45rem, 4.8vw, 4rem)/1.03 var(--display);
     letter-spacing: -0.035em;
-    margin-bottom: 24px;
-    max-width: 16ch;
+    margin-bottom: 20px;
   }
   .t-bright { color: #ffffff; }
   .t-muted { color: #6e7588; }
 
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    margin-bottom: 24px;
-  }
-
-  .hero-divider {
-    width: min(560px, 86vw);
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
-    margin-bottom: 20px;
-  }
-
   .hero-lead {
-    max-width: 54ch;
+    max-width: 48ch;
     font-size: 15.5px;
     line-height: 1.65;
     color: var(--text-muted);
-    margin-bottom: 16px;
+    margin-bottom: 28px;
   }
   .hero-lead strong {
     color: var(--text);
     font-weight: 500;
   }
 
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
   .hero-specs {
     display: inline-flex;
     flex-wrap: wrap;
-    justify-content: center;
     align-items: center;
-    gap: 8px 16px;
+    gap: 8px 14px;
     font: 400 12px/1.4 var(--mono);
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
   }
-  .hero-specs .dot-live {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--green);
-    display: inline-block;
-    margin-right: 6px;
-  }
 
-  /* Seamless obsidian prism integration: zero stacking-context trap + crushed black floor + feathered vignette */
-  .hero-art-stage {
-    position: relative;
-    width: min(840px, 94vw);
-    margin: 18px auto 0;
-    pointer-events: none;
-    user-select: none;
-  }
-  .hero-art-img {
-    width: 100%;
-    height: auto;
-    max-height: 460px;
-    object-fit: contain;
-    display: block;
-    mix-blend-mode: screen;
-    filter: brightness(0.95) contrast(1.16);
-    mask-image: radial-gradient(ellipse 46% 47% at 50% 48%, #000 64%, rgba(0, 0, 0, 0.35) 84%, transparent 99%);
-    -webkit-mask-image: radial-gradient(ellipse 46% 47% at 50% 48%, #000 64%, rgba(0, 0, 0, 0.35) 84%, transparent 99%);
-    will-change: transform;
-  }
-
-  /* ---------- Horizontal Technical Ticker ---------- */
-  .ticker-band {
-    border-bottom: 1px solid var(--border);
-    background: rgba(13, 15, 24, 0.55);
-    overflow: hidden;
-    padding: 14px 0;
-  }
-  .ticker-track {
-    display: flex;
-    width: max-content;
-    white-space: nowrap;
-    animation: ticker-scroll 34s linear infinite;
-    will-change: transform;
-  }
-  .ticker-band:hover .ticker-track { animation-play-state: paused; }
-  @keyframes ticker-scroll {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
-  }
-  .ticker-group {
-    display: inline-flex;
-    align-items: center;
-    gap: 28px;
-    padding-right: 28px;
-  }
-  .ticker-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font: 500 12px/1 var(--mono);
-    color: var(--text-2);
-    letter-spacing: 0.04em;
-  }
-  .ticker-item i {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--accent-soft);
-    display: inline-block;
-  }
-
-  /* ---------- Section Headers (PrimeUI Chapters) ---------- */
-  section.chapter {
-    padding: 88px 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .chapter-head {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    margin-bottom: 44px;
-  }
-  .chapter-num {
-    font: 500 12px/1 var(--mono);
-    color: var(--accent-soft);
-    padding: 5px 11px;
-    border-radius: 999px;
-    border: 1px solid rgba(139, 92, 246, 0.34);
-    background: rgba(124, 58, 237, 0.1);
-    margin-bottom: 16px;
-  }
-  h2.chapter-title {
-    font: 600 clamp(1.95rem, 3.8vw, 3rem)/1.08 var(--display);
-    letter-spacing: -0.03em;
-    margin-bottom: 14px;
-  }
-  .chapter-sub {
-    max-width: 56ch;
-    font-size: 15px;
-    line-height: 1.65;
-    color: var(--text-muted);
-  }
-  .chapter-sub strong { color: var(--text); font-weight: 500; }
-
-  /* ---------- Chapter 01: Compact Interactive Quick-Toggle Mock Window ---------- */
+  /* ---------- Hero Right Column: Compact 2-Toggle Interactive Card ---------- */
   .mock-stage {
     position: relative;
-    max-width: 660px;
-    margin: 0 auto;
+    width: 100%;
+    max-width: 520px;
+    margin-left: auto;
     perspective: 1200px;
   }
   .mock-ambient {
     position: absolute;
-    inset: -28px;
-    background: radial-gradient(ellipse at center, rgba(124, 58, 237, 0.24) 0%, rgba(167, 139, 250, 0.06) 45%, transparent 72%);
+    inset: -24px;
+    background: radial-gradient(ellipse at center, rgba(124, 58, 237, 0.26) 0%, rgba(56, 189, 248, 0.06) 48%, transparent 74%);
     filter: blur(28px);
     opacity: 0.65;
     pointer-events: none;
@@ -585,8 +449,7 @@
     border-radius: var(--r-panel);
     isolation: isolate;
     overflow: hidden;
-    box-shadow: 0 32px 88px -24px rgba(0, 0, 0, 0.85);
-    will-change: transform;
+    box-shadow: 0 32px 88px -24px rgba(0, 0, 0, 0.88);
   }
   .mock-frame-ring {
     position: absolute;
@@ -609,7 +472,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 14px 20px;
+    padding: 14px 18px;
     background: var(--surface-2);
     border-bottom: 1px solid var(--border);
   }
@@ -661,16 +524,16 @@
     padding: 18px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
   }
   .mrow {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    padding: 14px 16px;
-    min-height: 62px;
+    gap: 14px;
+    padding: 16px;
+    min-height: 70px;
     border-radius: 13px;
     background: var(--surface-2);
     border: 1px solid var(--border);
@@ -684,11 +547,11 @@
     border-color: var(--border-strong);
     background: var(--surface-3);
   }
-  .mrow:active { transform: scale(0.988); }
+  .mrow:active { transform: scale(0.985); }
   .mrow.is-on {
     border-color: var(--accent-border);
-    background: linear-gradient(90deg, rgba(124, 58, 237, 0.14) 0%, rgba(19, 22, 36, 0.95) 65%);
-    box-shadow: inset 0 1px 0 rgba(196, 181, 253, 0.14);
+    background: linear-gradient(90deg, rgba(124, 58, 237, 0.16) 0%, rgba(19, 22, 36, 0.96) 68%);
+    box-shadow: inset 0 1px 0 rgba(196, 181, 253, 0.16);
   }
   .mfeat {
     display: flex;
@@ -697,8 +560,8 @@
     min-width: 0;
   }
   .mfeat-icon {
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     border-radius: 10px;
     display: grid;
     place-items: center;
@@ -711,17 +574,17 @@
   .mrow.is-on .mfeat-icon {
     color: var(--accent-bright);
     border-color: var(--accent-border);
-    background: rgba(124, 58, 237, 0.22);
-    transform: scale(1.04);
+    background: rgba(124, 58, 237, 0.24);
+    transform: scale(1.05);
   }
-  .mfeat-icon svg { width: 17px; height: 17px; }
+  .mfeat-icon svg { width: 18px; height: 18px; }
   .mfeat-copy {
     display: flex;
     flex-direction: column;
     min-width: 0;
   }
   .mfeat-title {
-    font: 600 14.5px/1.25 var(--sans);
+    font: 600 15px/1.25 var(--sans);
     color: var(--text);
   }
   .mfeat-sub {
@@ -729,7 +592,6 @@
     color: var(--text-muted);
   }
 
-  /* Tactile spring pill switch */
   .mtoggle {
     position: relative;
     width: 46px;
@@ -760,19 +622,17 @@
     transform: translateX(20px) scale(1.04);
     background: #ffffff;
   }
-  .mrow:active .mtoggle-knob {
-    width: 21px;
-  }
+  .mrow:active .mtoggle-knob { width: 21px; }
 
   .mock-foot {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 13px 20px;
+    padding: 13px 18px;
     background: var(--surface-2);
     border-top: 1px solid var(--border);
-    font: 500 12px/1.2 var(--mono);
-    gap: 12px;
+    font: 500 11.5px/1.2 var(--mono);
+    gap: 10px;
     flex-wrap: wrap;
   }
   .mstatus {
@@ -800,11 +660,86 @@
     z-index: 95;
   }
 
-  /* ---------- Chapter 02: Ultra-Smooth Architecture Bento Grid ---------- */
+  /* ---------- Horizontal Technical Ticker ---------- */
+  .ticker-band {
+    border-bottom: 1px solid var(--border);
+    background: rgba(13, 15, 24, 0.55);
+    overflow: hidden;
+    padding: 14px 0;
+  }
+  .ticker-track {
+    display: flex;
+    width: max-content;
+    white-space: nowrap;
+    animation: ticker-scroll 34s linear infinite;
+    will-change: transform;
+  }
+  .ticker-band:hover .ticker-track { animation-play-state: paused; }
+  @keyframes ticker-scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .ticker-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 28px;
+    padding-right: 28px;
+  }
+  .ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font: 500 12px/1 var(--mono);
+    color: var(--text-2);
+    letter-spacing: 0.04em;
+  }
+  .ticker-item i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    display: inline-block;
+  }
+
+  /* ---------- Section Headers ---------- */
+  section.chapter {
+    padding: 84px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .chapter-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 44px;
+  }
+  .chapter-num {
+    font: 500 12px/1 var(--mono);
+    color: var(--accent-soft);
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(139, 92, 246, 0.34);
+    background: rgba(124, 58, 237, 0.1);
+    margin-bottom: 16px;
+  }
+  h2.chapter-title {
+    font: 600 clamp(1.95rem, 3.8vw, 3rem)/1.08 var(--display);
+    letter-spacing: -0.03em;
+    margin-bottom: 14px;
+  }
+  .chapter-sub {
+    max-width: 56ch;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--text-muted);
+  }
+  .chapter-sub strong { color: var(--text); font-weight: 500; }
+
+  /* ---------- Chapter 01: Bento System Architecture (Numbered + Sheen + Smooth Hover Physics) ---------- */
   .bento-grid {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 18px;
+    gap: 16px;
     perspective: 1400px;
   }
   .bcard {
@@ -821,7 +756,6 @@
     gap: 20px;
     transform-style: preserve-3d;
     will-change: transform;
-    /* NOTE: transform animated cleanly in rAF loop for zero stutter */
     transition: border-color 220ms var(--ease-out);
   }
   .bcard::before {
@@ -838,6 +772,20 @@
     opacity: 0.72;
     transition: opacity 240ms var(--ease-out);
   }
+  /* Diagonal specular sheen sweep learned from LunarExternal cards */
+  .bcard::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 55%;
+    height: 100%;
+    background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.045), transparent);
+    transform: translateX(-160%);
+    transition: transform 680ms var(--ease-out);
+    pointer-events: none;
+  }
+  .bcard:hover::after { transform: translateX(260%); }
   .bcard:hover::before { opacity: 1; }
   .bcard.is-wide { grid-column: span 7; }
   .bcard.is-narrow { grid-column: span 5; }
@@ -847,7 +795,6 @@
   }
   .bcard:hover { border-color: rgba(167, 139, 250, 0.5); }
 
-  /* Dual layer compositor glow: crisp rim highlight + soft core */
   .bcard-glow {
     position: absolute;
     left: 0;
@@ -868,7 +815,19 @@
     align-items: center;
     justify-content: space-between;
     margin-bottom: 14px;
+    gap: 10px;
   }
+  .bcard-idx-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .bcard-num {
+    font: 500 11px/1 var(--mono);
+    color: var(--text-muted);
+    transition: color 200ms var(--ease-out);
+  }
+  .bcard:hover .bcard-num { color: var(--cyan-rim); }
   .bicon {
     width: 38px;
     height: 38px;
@@ -937,7 +896,67 @@
   }
   .bcard:hover .bpill { border-color: rgba(167, 139, 250, 0.28); color: var(--text); }
 
-  /* ---------- Chapter 03: Download & SHA256 Verification ---------- */
+  /* ---------- Chapter 02: System Requirements & Changelog (Clean Technical Tables) ---------- */
+  .specs-table {
+    max-width: 920px;
+    margin: 0 auto;
+    border-top: 1px solid var(--border);
+  }
+  .spec-row {
+    display: grid;
+    grid-template-columns: minmax(160px, 0.42fr) minmax(0, 1fr);
+    gap: 16px;
+    padding: 18px 8px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    transition: background-color 180ms var(--ease-out);
+  }
+  .spec-row:hover { background: rgba(255, 255, 255, 0.02); }
+  .spec-key {
+    font: 400 14px/1.4 var(--sans);
+    color: var(--text-muted);
+  }
+  .spec-val {
+    font: 500 14px/1.4 var(--sans);
+    color: var(--text);
+  }
+
+  .updates-list {
+    max-width: 920px;
+    margin: 0 auto;
+    border-top: 1px solid var(--border);
+  }
+  .update-row {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 24px;
+    padding: 26px 8px;
+    border-bottom: 1px solid var(--border);
+    align-items: start;
+  }
+  .update-ver {
+    font: 500 13px/1.2 var(--mono);
+    color: var(--cyan-rim);
+    padding-top: 2px;
+  }
+  .update-body h3 {
+    font: 600 16.5px/1.3 var(--display);
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .update-body p {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--text-2);
+    margin-bottom: 8px;
+  }
+  .update-date {
+    font: 500 11px/1 var(--mono);
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  /* ---------- Chapter 04: Download & SHA256 Verification ---------- */
   .dl-grid {
     display: grid;
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
@@ -1120,7 +1139,7 @@
     color: var(--text-2);
   }
 
-  /* ---------- Discord Band & Footer ---------- */
+  /* ---------- Discord Band, Back-to-Top Pill & Footer ---------- */
   .discord-banner {
     position: relative;
     background: radial-gradient(circle at 88% 50%, rgba(124, 58, 237, 0.18) 0%, var(--surface) 56%);
@@ -1156,6 +1175,30 @@
   }
   .foot-links a:hover { color: var(--text); background: var(--surface-2); }
 
+  .to-top {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 60;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(19, 22, 36, 0.88);
+    border: 1px solid var(--border-strong);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: grid;
+    place-items: center;
+    color: var(--text-2);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out);
+  }
+  .to-top.is-visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  .to-top:hover { color: #ffffff; border-color: var(--accent-soft); }
+  .to-top svg { width: 16px; height: 16px; }
+
   /* ---------- Reveal Stagger + Toast + A11y ---------- */
   .rv {
     opacity: 0;
@@ -1167,7 +1210,7 @@
 
   #toast {
     position: fixed;
-    right: 24px;
+    left: 24px;
     bottom: 24px;
     z-index: 90;
     display: flex;
@@ -1203,18 +1246,25 @@
 
   /* ---------- Responsive ---------- */
   @media (max-width: 960px) {
-    .dl-grid { grid-template-columns: 1fr; }
+    .hero-grid,
+    .dl-grid {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+    .mock-stage { margin-left: 0; max-width: 100%; }
+    .hero { min-height: auto; padding: 48px 0 60px; }
     .bcard.is-wide, .bcard.is-narrow { grid-column: span 6; }
   }
 
   @media (max-width: 640px) {
     .nav-link { display: none; }
     .brand-ver { display: none; }
-    .hero { padding: 40px 0 48px; }
     section.chapter { padding: 60px 0; }
     .mock-body { padding: 14px; }
-    .mrow { padding: 12px 14px; }
+    .mrow { padding: 14px; }
     .bcard, .bcard.is-wide, .bcard.is-narrow { grid-column: span 12; padding: 22px; }
+    .spec-row,
+    .update-row { grid-template-columns: 1fr; gap: 6px; }
     .dl-panel, .dl-panel-plain, .discord-banner { padding: 24px; }
     .dl-specs { grid-template-columns: 1fr; }
     .hash-row { flex-direction: column; align-items: stretch; }
@@ -1224,10 +1274,10 @@
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .rv { opacity: 1 !important; transform: none !important; transition: none !important; }
-    .btn-conic-ring, .hero-emblem-ring, .dl-featured-ring, .mock-frame-ring, .ticker-track {
+    .btn-conic-ring, .dl-featured-ring, .mock-frame-ring, .ticker-track {
       animation: none !important;
     }
-    .btn, .btn::before, .btn-conic-wrap::after, .btn-glint, .nav-link::after, .bcard, .bcard-glow, .mtoggle, .mtoggle-knob, .faq-panel, .faq-plus, .copy-btn {
+    .btn, .btn::before, .btn-conic-wrap::after, .btn-glint, .nav-link::after, .bcard, .bcard::after, .bcard-glow, .mtoggle, .mtoggle-knob, .faq-panel, .faq-plus, .copy-btn, .to-top {
       transition: none !important;
     }
   }
@@ -1235,6 +1285,7 @@
 </head>
 <body>
 
+<div class="bg-ribs" aria-hidden="true"></div>
 <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
 <header>
@@ -1245,8 +1296,9 @@
       <span class="brand-ver">v1.0.9</span>
     </a>
     <nav class="nav-links" aria-label="Primary navigation">
-      <a class="nav-link" href="#preview">Modules</a>
-      <a class="nav-link" href="#architecture">Architecture</a>
+      <a class="nav-link" href="#architecture">Features</a>
+      <a class="nav-link" href="#specs">Specs</a>
+      <a class="nav-link" href="#updates">Updates</a>
       <a class="nav-link" href="#download">Download</a>
       <a class="nav-link" href="#faq">FAQ</a>
       <a class="btn btn-glass btn-shimmer magnetic ripple-host btn-nav" href="https://discord.gg/q9Seq9rwgf" target="_blank" rel="noopener">
@@ -1257,109 +1309,55 @@
 </header>
 
 <main>
-  <!-- Hero -->
+  <!-- Split Hero: Value Prop Left + Compact 2-Toggle External Card Right -->
   <section class="hero">
-    <div class="hero-ambient" aria-hidden="true">
-      <div class="hero-ambient-glow"></div>
-    </div>
-
-    <div class="wrap hero-inner">
-      <div class="hero-emblem rv" style="--d:0ms">
-        <div class="hero-emblem-ring" aria-hidden="true"></div>
-        <div class="hero-emblem-inner">
-          <img src="logo.png" alt="Etsuko emblem">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="hero-badge rv" style="--d:0ms">
+          <i class="dot-live" aria-hidden="true"></i>
+          <span>OFFICIAL RELEASE &middot; v1.0.9</span>
         </div>
-      </div>
 
-      <h1 class="hero-title rv" style="--d:50ms">
-        <span class="t-bright">External precision.</span><br>
-        <span class="t-muted">Rebuilt from memory.</span>
-      </h1>
+        <h1 class="hero-title rv" style="--d:45ms">
+          <span class="t-bright">External precision.</span><br>
+          <span class="t-muted">Rebuilt from memory.</span>
+        </h1>
 
-      <div class="hero-actions rv" style="--d:100ms">
-        <div class="btn-conic-wrap magnetic">
-          <div class="btn-conic-clip">
-            <div class="btn-conic-ring" aria-hidden="true"></div>
-            <a class="btn btn-accent btn-shimmer ripple-host" href="setup/EtsukoSetup.exe" download>
-              <span class="mag-label">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                Download EtsukoSetup.exe
-              </span>
-            </a>
-          </div>
-        </div>
-        <a class="btn btn-glass btn-shimmer magnetic ripple-host" href="#preview">
-          <span class="mag-label">
-            Try Live Toggles
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-          </span>
-        </a>
-      </div>
-
-      <div class="hero-divider rv" style="--d:130ms"></div>
-
-      <p class="hero-lead rv" style="--d:160ms">
-        Etsuko pairs <strong>Silent Aim, DirectX 11 Visuals, and typed Fast Flags</strong> inside one standalone Windows binary with instant sigscan offset recovery.
-      </p>
-
-      <div class="hero-specs rv" style="--d:200ms">
-        <span><i class="dot-live" aria-hidden="true"></i>Build v1.0.9</span>
-        <span>/</span>
-        <span>3.5 MB Installer</span>
-        <span>/</span>
-        <span>Windows 10 &amp; 11</span>
-        <span>/</span>
-        <span>SHA256 Verified</span>
-      </div>
-
-      <!-- Seamless 3D obsidian prism centerpiece -->
-      <div class="hero-art-stage" aria-hidden="true">
-        <img class="hero-art-img" id="heroArtImg" src="hero-render.jpg" alt="">
-      </div>
-    </div>
-  </section>
-
-  <!-- Continuous Technical Ticker Band -->
-  <div class="ticker-band" aria-label="Core modules overview">
-    <div class="ticker-track">
-      <div class="ticker-group">
-        <span class="ticker-item"><i></i>SILENT AIM (BASIC &amp; RAYCAST)</span>
-        <span class="ticker-item"><i></i>FAST FLAGS RVA ENGINE</span>
-        <span class="ticker-item"><i></i>DIRECTX 11 ESP OVERLAY</span>
-        <span class="ticker-item"><i></i>VISUALENGINE &amp; FAKEDATAMODEL SIGSCAN</span>
-        <span class="ticker-item"><i></i>MANUAL MAP &amp; PEB UNLINK</span>
-        <span class="ticker-item"><i></i>HWID-LOCKED LICENSE KEYS</span>
-        <span class="ticker-item"><i></i>RADIANT &amp; SNOWFALL THEMING</span>
-        <span class="ticker-item"><i></i>PERSISTENT HOOK REAPPLY</span>
-      </div>
-      <div class="ticker-group" aria-hidden="true">
-        <span class="ticker-item"><i></i>SILENT AIM (BASIC &amp; RAYCAST)</span>
-        <span class="ticker-item"><i></i>FAST FLAGS RVA ENGINE</span>
-        <span class="ticker-item"><i></i>DIRECTX 11 ESP OVERLAY</span>
-        <span class="ticker-item"><i></i>VISUALENGINE &amp; FAKEDATAMODEL SIGSCAN</span>
-        <span class="ticker-item"><i></i>MANUAL MAP &amp; PEB UNLINK</span>
-        <span class="ticker-item"><i></i>HWID-LOCKED LICENSE KEYS</span>
-        <span class="ticker-item"><i></i>RADIANT &amp; SNOWFALL THEMING</span>
-        <span class="ticker-item"><i></i>PERSISTENT HOOK REAPPLY</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Chapter 01: Clean Playful Quick-Toggle Preview Card -->
-  <section class="chapter" id="preview">
-    <div class="wrap">
-      <div class="chapter-head rv">
-        <span class="chapter-num">01 / LIVE TOGGLES</span>
-        <h2 class="chapter-title">
-          <span class="t-bright">Instant tactile toggles.</span><br>
-          <span class="t-muted">Built without clutter.</span>
-        </h2>
-        <p class="chapter-sub">
-          Flip any core module below to preview the exact external pipeline: <strong>Player ESP, Silent Aim, Fast Flags, Engine Chain</strong>, and camera overrides.
+        <p class="hero-lead rv" style="--d:90ms">
+          Etsuko pairs <strong>Silent Aim, DirectX 11 Visuals, and typed Fast Flags</strong> inside one standalone native C++ binary with instant sigscan offset recovery.
         </p>
+
+        <div class="hero-actions rv" style="--d:135ms">
+          <div class="btn-conic-wrap magnetic">
+            <div class="btn-conic-clip">
+              <div class="btn-conic-ring" aria-hidden="true"></div>
+              <a class="btn btn-accent btn-shimmer ripple-host" href="setup/EtsukoSetup.exe" download>
+                <span class="mag-label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  Download EtsukoSetup.exe
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="btn btn-glass btn-shimmer magnetic ripple-host" href="#architecture">
+            <span class="mag-label">
+              Explore Features
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </span>
+          </a>
+        </div>
+
+        <div class="hero-specs rv" style="--d:180ms">
+          <span>3.5 MB Installer</span>
+          <span>/</span>
+          <span>Windows 10 &amp; 11</span>
+          <span>/</span>
+          <span>SHA256 Verified</span>
+        </div>
       </div>
 
-      <div class="mock-stage rv" style="--d:70ms">
+      <!-- Compact 2-Toggle External Card Right Above the Fold -->
+      <div class="mock-stage rv" style="--d:90ms" id="preview">
         <div class="mock-ambient is-hot" id="mockGlow" aria-hidden="true"></div>
         <div class="mock-frame" id="mockFrame">
           <div class="mock-frame-ring" aria-hidden="true"></div>
@@ -1401,53 +1399,14 @@
                 </div>
                 <div class="mtoggle" aria-hidden="true"><span class="mtoggle-knob"></span></div>
               </div>
-
-              <div class="mrow is-on" data-feat="fflags" role="button" tabindex="0" aria-pressed="true">
-                <div class="mfeat">
-                  <div class="mfeat-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-                  </div>
-                  <div class="mfeat-copy">
-                    <span class="mfeat-title">Fast Flags</span>
-                    <span class="mfeat-sub">ClientVersion-gated .data RVA flag writes</span>
-                  </div>
-                </div>
-                <div class="mtoggle" aria-hidden="true"><span class="mtoggle-knob"></span></div>
-              </div>
-
-              <div class="mrow" data-feat="fov" role="button" tabindex="0" aria-pressed="false">
-                <div class="mfeat">
-                  <div class="mfeat-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                  </div>
-                  <div class="mfeat-copy">
-                    <span class="mfeat-title">FOV Changer &amp; Themes</span>
-                    <span class="mfeat-sub">Camera FOV override, Radiant accent &amp; Snow</span>
-                  </div>
-                </div>
-                <div class="mtoggle" aria-hidden="true"><span class="mtoggle-knob"></span></div>
-              </div>
-
-              <div class="mrow" data-feat="engine" role="button" tabindex="0" aria-pressed="false">
-                <div class="mfeat">
-                  <div class="mfeat-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
-                  </div>
-                  <div class="mfeat-copy">
-                    <span class="mfeat-title">Engine chain</span>
-                    <span class="mfeat-sub">VisualEngine &amp; FakeDataModel auto sigscan</span>
-                  </div>
-                </div>
-                <div class="mtoggle" aria-hidden="true"><span class="mtoggle-knob"></span></div>
-              </div>
             </div>
 
             <div class="mock-foot">
               <div class="mstatus" id="mockStatus" aria-live="polite">
                 <span class="sdot" aria-hidden="true"></span>
-                <span id="mockStatusText">KEY VALID · HWID LOCKED · 3 / 5 MODULES LIVE</span>
+                <span id="mockStatusText">KEY VALID · HWID LOCKED · 2 / 2 MODULES LIVE</span>
               </div>
-              <span style="color:var(--text-muted)">DX11 · MANUAL MAP</span>
+              <span style="color:var(--text-muted)">DX11</span>
             </div>
           </div>
         </div>
@@ -1455,11 +1414,37 @@
     </div>
   </section>
 
-  <!-- Chapter 02: Asymmetric Bento System Architecture (Fluid Smooth Mouse Physics) -->
+  <!-- Continuous Technical Ticker Band -->
+  <div class="ticker-band" aria-label="Core modules overview">
+    <div class="ticker-track">
+      <div class="ticker-group">
+        <span class="ticker-item"><i></i>SILENT AIM (BASIC &amp; RAYCAST)</span>
+        <span class="ticker-item"><i></i>FAST FLAGS RVA ENGINE</span>
+        <span class="ticker-item"><i></i>DIRECTX 11 ESP OVERLAY</span>
+        <span class="ticker-item"><i></i>VISUALENGINE &amp; FAKEDATAMODEL SIGSCAN</span>
+        <span class="ticker-item"><i></i>MANUAL MAP &amp; PEB UNLINK</span>
+        <span class="ticker-item"><i></i>HWID-LOCKED LICENSE KEYS</span>
+        <span class="ticker-item"><i></i>RADIANT &amp; SNOWFALL THEMING</span>
+        <span class="ticker-item"><i></i>PERSISTENT HOOK REAPPLY</span>
+      </div>
+      <div class="ticker-group" aria-hidden="true">
+        <span class="ticker-item"><i></i>SILENT AIM (BASIC &amp; RAYCAST)</span>
+        <span class="ticker-item"><i></i>FAST FLAGS RVA ENGINE</span>
+        <span class="ticker-item"><i></i>DIRECTX 11 ESP OVERLAY</span>
+        <span class="ticker-item"><i></i>VISUALENGINE &amp; FAKEDATAMODEL SIGSCAN</span>
+        <span class="ticker-item"><i></i>MANUAL MAP &amp; PEB UNLINK</span>
+        <span class="ticker-item"><i></i>HWID-LOCKED LICENSE KEYS</span>
+        <span class="ticker-item"><i></i>RADIANT &amp; SNOWFALL THEMING</span>
+        <span class="ticker-item"><i></i>PERSISTENT HOOK REAPPLY</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chapter 01: Asymmetric Bento Architecture -->
   <section class="chapter" id="architecture">
     <div class="wrap">
       <div class="chapter-head rv">
-        <span class="chapter-num">02 / ARCHITECTURE</span>
+        <span class="chapter-num">01 / FEATURES</span>
         <h2 class="chapter-title">
           <span class="t-bright">Engineered cleanly.</span><br>
           <span class="t-muted">Zero wasted frames.</span>
@@ -1474,7 +1459,10 @@
           <div class="bcard-glow" aria-hidden="true"></div>
           <div class="bcard-inner">
             <div class="bcard-head">
-              <div class="bicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div>
+              <div class="bcard-idx-wrap">
+                <span class="bcard-num">01</span>
+                <div class="bicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div>
+              </div>
               <span class="bchip">.data RVA WRITES</span>
             </div>
             <h3>Typed Fast Flags Engine</h3>
@@ -1490,7 +1478,10 @@
           <div class="bcard-glow" aria-hidden="true"></div>
           <div class="bcard-inner">
             <div class="bcard-head">
-              <div class="bicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></div>
+              <div class="bcard-idx-wrap">
+                <span class="bcard-num">02</span>
+                <div class="bicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></div>
+              </div>
               <span class="bchip">AUTO RECOVERY</span>
             </div>
             <h3>Offset Maintenance</h3>
@@ -1507,7 +1498,10 @@
           <div class="bcard-glow" aria-hidden="true"></div>
           <div class="bcard-inner">
             <div class="bcard-head">
-              <div class="bicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="22" y1="12" x2="17" y2="12"/><line x1="7" y1="12" x2="2" y2="12"/><line x1="12" y1="7" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="17"/></svg></div>
+              <div class="bcard-idx-wrap">
+                <span class="bcard-num">03</span>
+                <div class="bicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="22" y1="12" x2="17" y2="12"/><line x1="7" y1="12" x2="2" y2="12"/><line x1="12" y1="7" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="17"/></svg></div>
+              </div>
               <span class="bchip">BASIC &amp; RAYCAST</span>
             </div>
             <h3>Silent Aim &amp; Prediction</h3>
@@ -1524,7 +1518,10 @@
           <div class="bcard-glow" aria-hidden="true"></div>
           <div class="bcard-inner">
             <div class="bcard-head">
-              <div class="bicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+              <div class="bcard-idx-wrap">
+                <span class="bcard-num">04</span>
+                <div class="bicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+              </div>
               <span class="bchip">DIRECTX 11 IMGUI</span>
             </div>
             <h3>Full Hardware ESP Suite</h3>
@@ -1543,7 +1540,10 @@
           <div class="bcard-glow" aria-hidden="true"></div>
           <div class="bcard-inner">
             <div class="bcard-head">
-              <div class="bicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></div>
+              <div class="bcard-idx-wrap">
+                <span class="bcard-num">05</span>
+                <div class="bicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></div>
+              </div>
               <span class="bchip">HWID BOUND</span>
             </div>
             <h3>Single-Machine Auth &amp; Hardening</h3>
@@ -1555,7 +1555,10 @@
           <div class="bcard-glow" aria-hidden="true"></div>
           <div class="bcard-inner">
             <div class="bcard-head">
-              <div class="bicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/><path d="M14 9h3"/><path d="M14 15h3"/></svg></div>
+              <div class="bcard-idx-wrap">
+                <span class="bcard-num">06</span>
+                <div class="bicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/><path d="M14 9h3"/><path d="M14 15h3"/></svg></div>
+              </div>
               <span class="bchip">PROFILES &amp; THEMES</span>
             </div>
             <h3>Persistent INI &amp; Custom Glass</h3>
@@ -1566,11 +1569,75 @@
     </div>
   </section>
 
-  <!-- Chapter 03: Download & SHA256 Checksum -->
+  <!-- Chapter 02: System Requirements (Technical Spec Rows) -->
+  <section class="chapter" id="specs">
+    <div class="wrap">
+      <div class="chapter-head rv">
+        <span class="chapter-num">02 / TECHNICAL</span>
+        <h2 class="chapter-title">
+          <span class="t-bright">System Requirements</span>
+        </h2>
+        <p class="chapter-sub">Lightweight standalone setup built for modern 64-bit Windows configurations.</p>
+      </div>
+
+      <div class="specs-table rv" style="--d:60ms">
+        <div class="spec-row"><span class="spec-key">Operating System</span><span class="spec-val">Windows 10 / 11 (64-bit)</span></div>
+        <div class="spec-row"><span class="spec-key">Architecture &amp; Engine</span><span class="spec-val">User-mode Native C++ (NtWriteVirtualMemory + Manual Map)</span></div>
+        <div class="spec-row"><span class="spec-key">Graphics Overlay</span><span class="spec-val">DirectX 11 Hardware ImGui Render Pass</span></div>
+        <div class="spec-row"><span class="spec-key">Fast Flags Storage</span><span class="spec-val">Per-Version Disk Cache &amp; Direct .data RVA Resolution</span></div>
+        <div class="spec-row"><span class="spec-key">Installer Package</span><span class="spec-val">3.5 MB Standalone Setup (SHA256 Verified)</span></div>
+        <div class="spec-row"><span class="spec-key">Key Binding</span><span class="spec-val">HWID-Locked Hardware Fingerprint per License</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chapter 03: Changelog / What's New -->
+  <section class="chapter" id="updates">
+    <div class="wrap">
+      <div class="chapter-head rv">
+        <span class="chapter-num">03 / CHANGELOG</span>
+        <h2 class="chapter-title">
+          <span class="t-bright">What's New</span>
+        </h2>
+        <p class="chapter-sub">Recent client builds, fast-flag improvements, and stability fixes shipped in Etsuko External.</p>
+      </div>
+
+      <div class="updates-list rv" style="--d:60ms">
+        <div class="update-row">
+          <span class="update-ver">v1.0.9</span>
+          <div class="update-body">
+            <h3>ClientVersion-Gated Fast Flags &amp; Appearance Themes</h3>
+            <p>Added direct typed RVA writes inside the .data arena verified against running ClientVersion, curated presets (`DFIntTaskSchedulerTargetFps`, `FFlagDebugGraphicsPreferD3D11`, `FIntFRMMinGrassDistance`), JSON/Base64 import/export, 7 accent swatches, `Radiant` accent cycling, and `Snow` overlay.</p>
+            <span class="update-date">LATEST RELEASE</span>
+          </div>
+        </div>
+
+        <div class="update-row">
+          <span class="update-ver">v1.0.8</span>
+          <div class="update-body">
+            <h3>Velocity Prediction &amp; Persistent Mode</h3>
+            <p>Added `Raycast` fire-gated silent aim alongside separate horizontal/vertical (`Predict X` / `Predict Y`) target lead sliders, persistent settings INI auto-save, and `1000 ms` automated hook re-assertion.</p>
+            <span class="update-date">STABILITY &amp; ENGINE</span>
+          </div>
+        </div>
+
+        <div class="update-row">
+          <span class="update-ver">v1.0.7</span>
+          <div class="update-body">
+            <h3>Full DX11 Visuals &amp; Offset Auto-Recovery</h3>
+            <p>Shipped Corner / Full / Filled bounding boxes, skeleton overlay, health bars, cursor-centered FOV rings, radar detection, and automatic `VisualEngine` + `FakeDataModel` sigscan recovery on updates.</p>
+            <span class="update-date">CORE ARCHITECTURE</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chapter 04: Download & SHA256 Verification -->
   <section class="chapter" id="download">
     <div class="wrap">
       <div class="chapter-head rv">
-        <span class="chapter-num">03 / RELEASE v1.0.9</span>
+        <span class="chapter-num">04 / RELEASE v1.0.9</span>
         <h2 class="chapter-title">
           <span class="t-bright">Grab the installer.</span><br>
           <span class="t-muted">Verify before launch.</span>
@@ -1642,11 +1709,11 @@
     </div>
   </section>
 
-  <!-- Chapter 04: FAQ Accordion -->
+  <!-- Chapter 05: FAQ Accordion -->
   <section class="chapter" id="faq">
     <div class="wrap">
       <div class="chapter-head rv">
-        <span class="chapter-num">04 / QUESTIONS</span>
+        <span class="chapter-num">05 / QUESTIONS</span>
         <h2 class="chapter-title">
           <span class="t-bright">Your questions, answered.</span>
         </h2>
@@ -1741,14 +1808,19 @@
       <p style="font-size:12.5px;color:var(--text-muted)">Not affiliated with Roblox Corporation. Use at your own discretion.</p>
     </div>
     <div class="foot-links">
-      <a href="#preview">Modules</a>
-      <a href="#architecture">Architecture</a>
+      <a href="#architecture">Features</a>
+      <a href="#specs">Specs</a>
+      <a href="#updates">Updates</a>
       <a href="#download">Download</a>
       <a href="#faq">FAQ</a>
       <a href="https://discord.gg/q9Seq9rwgf" target="_blank" rel="noopener">Discord</a>
     </div>
   </div>
 </footer>
+
+<button class="to-top" id="toTopBtn" type="button" aria-label="Scroll back to top">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+</button>
 
 <div id="toast" aria-live="polite" aria-atomic="true"></div>
 
@@ -1831,8 +1903,9 @@
     }, 2100);
   }
 
-  /* ---------- Scroll progress bar (scaleX rAF) ---------- */
+  /* ---------- Scroll progress bar & Back-to-top button ---------- */
   var progressBar = document.getElementById('scrollProgress');
+  var toTopBtn = document.getElementById('toTopBtn');
   var progRaf = null;
   function updateProgress() {
     progRaf = null;
@@ -1840,11 +1913,17 @@
     var max = doc.scrollHeight - window.innerHeight;
     var ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
     progressBar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+    toTopBtn.classList.toggle('is-visible', window.scrollY > 420);
   }
   window.addEventListener('scroll', function () {
     if (!progRaf) progRaf = requestAnimationFrame(updateProgress);
   }, { passive: true });
   updateProgress();
+
+  toTopBtn.addEventListener('click', function () {
+    playChime([620], 0.06, 0.07);
+    window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+  });
 
   /* ---------- Stagger reveals (IntersectionObserver) ---------- */
   var rvs = document.querySelectorAll('.rv');
@@ -1860,37 +1939,6 @@
       });
     }, { threshold: 0.08, rootMargin: '0px 0px -28px 0px' });
     rvs.forEach(function (el) { io.observe(el); });
-  }
-
-  /* ---------- Subtle 3D Mouse Parallax on Hero Prism ---------- */
-  var heroArt = document.getElementById('heroArtImg');
-  var heroSection = document.querySelector('.hero');
-  if (heroArt && heroSection && !prefersReduced) {
-    var htx = 0, hty = 0, hcx = 0, hcy = 0, hRaf = null, hTime = performance.now();
-    function stepHeroArt(now) {
-      var dt = Math.min(48, now - hTime);
-      hTime = now;
-      var k = 1 - Math.pow(1 - 0.08, dt / 16.6667);
-      hcx += (htx - hcx) * k;
-      hcy += (hty - hcy) * k;
-      heroArt.style.transform = 'perspective(1000px) translate3d(' + (hcx * 10).toFixed(2) + 'px,' + (hcy * 6).toFixed(2) + 'px,0) rotateY(' + (hcx * 3.5).toFixed(2) + 'deg) rotateX(' + (-hcy * 2.5).toFixed(2) + 'deg)';
-      if (Math.abs(htx - hcx) > 0.004 || Math.abs(hty - hcy) > 0.004) {
-        hRaf = requestAnimationFrame(stepHeroArt);
-      } else {
-        hRaf = null;
-      }
-    }
-    heroSection.addEventListener('pointermove', function (e) {
-      if (e.pointerType !== 'mouse') return;
-      var r = heroSection.getBoundingClientRect();
-      htx = ((e.clientX - r.left) / r.width - 0.5) * 2;
-      hty = ((e.clientY - r.top) / r.height - 0.5) * 2;
-      if (!hRaf) { hTime = performance.now(); hRaf = requestAnimationFrame(stepHeroArt); }
-    }, { passive: true });
-    heroSection.addEventListener('pointerleave', function () {
-      htx = 0; hty = 0;
-      if (!hRaf) { hTime = performance.now(); hRaf = requestAnimationFrame(stepHeroArt); }
-    });
   }
 
   /* ---------- Button ripple wave + Soft click sound ---------- */
@@ -1995,7 +2043,7 @@
     });
   }
 
-  /* ---------- Interactive Quick-Toggle Mock Card ---------- */
+  /* ---------- Interactive 2-Toggle Hero Card ---------- */
   var rows = Array.prototype.slice.call(document.querySelectorAll('.mrow'));
   var mockStatus = document.getElementById('mockStatus');
   var mockStatusText = document.getElementById('mockStatusText');
@@ -2035,7 +2083,7 @@
     } else {
       mockStatus.classList.remove('idle');
       mockStatusText.textContent = 'KEY VALID · HWID LOCKED · ' + activeCount + ' / ' + rows.length + ' MODULES LIVE';
-      mockGlow.classList.toggle('is-hot', activeCount >= 2);
+      mockGlow.classList.toggle('is-hot', activeCount >= 1);
     }
   }
 
@@ -2178,7 +2226,7 @@
       var item = btn.closest('.faq-item');
       var open = item.classList.toggle('is-open');
       btn.setAttribute('aria-expanded', String(open));
-      playChime([open ? 600 : 420], 0.06, 0.025);
+      playChime([open ? 600 : 420], 0.06, 0.075);
     });
   });
 
