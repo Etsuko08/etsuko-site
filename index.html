@@ -2,2306 +2,2760 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ETSUKO | External Precision for Windows</title>
-<meta name="description" content="Etsuko External v1.0.11 for Windows. Player ESP, Silent Aim, Fast Flags RVA layer, HWID-locked keys, and instant offset recovery.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ETSUKO — External Precision for Windows</title>
+<meta name="description" content="Etsuko External v1.0.11 for Windows. Direct DX11 overlay rendering, velocity-predicted Silent Aim, ClientVersion-gated Fast Flags, and automated offset recovery.">
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js');</script>
 <style>
+  html, body {
+    background: #070709;
+    color: #F5F5F7;
+  }
+
   :root {
-    --bg: #030307;
-    --bg-elev: #080910;
-    --surface: #0c0e17;
-    --surface-2: #131624;
-    --surface-3: #1a1e30;
+    --bg: #070709;
+    --bg-elev: rgba(11, 11, 14, 0.24);
+    --surface: rgba(12, 12, 15, 0.80);
+    --surface-2: rgba(20, 20, 25, 0.88);
+    --surface-panel: #0B0B0D;
 
     --border: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(255, 255, 255, 0.16);
+    --border-strong: rgba(255, 255, 255, 0.14);
 
-    --text: #ffffff;
-    --text-2: #a7aec2;
-    --text-muted: #767d93;
+    --text: #F5F5F7;
+    --text-2: #A1A1AA;
+    --text-muted: #71717A;
 
-    --accent: #7c3aed;
-    --accent-soft: #a78bfa;
-    --accent-bright: #c4b5fd;
-    --accent-dim: rgba(124, 58, 237, 0.14);
-    --accent-border: rgba(139, 92, 246, 0.44);
-    --cyan-rim: #38bdf8;
-    --green: #4cc38a;
-    --green-dim: rgba(76, 195, 138, 0.14);
+    --accent: #FFFFFF;
+    --accent-soft: #E4E4E7;
+    --accent-dim: rgba(255, 255, 255, 0.08);
+    --ice: #D4D4D8;
+    --ok: #E4E4E7;
 
-    --display: "Outfit", system-ui, sans-serif;
-    --sans: "Plus Jakarta Sans", system-ui, sans-serif;
-    --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    --ui-accent: #FFFFFF;
+    --ui-accent-ink: #09090B;
 
-    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
 
-    --r-chip: 8px;
-    --r-btn: 999px;
-    --r-card: 16px;
-    --r-panel: 20px;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Space Grotesk', 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-reveal: cubic-bezier(0.25, 0.1, 0.25, 1);
+    --container: 1180px;
   }
 
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; scrollbar-color: #262a3a var(--bg); }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font: 400 15px/1.6 var(--sans);
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  ::selection {
+    background: rgba(255, 255, 255, 0.22);
+    color: #FFFFFF;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-    overflow-x: hidden;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
   }
 
-  ::-webkit-scrollbar { width: 8px; }
-  ::-webkit-scrollbar-track { background: var(--bg); }
-  ::-webkit-scrollbar-thumb { background: #262a3a; border-radius: 4px; }
-  ::-webkit-scrollbar-thumb:hover { background: #373d54; }
+  body {
+    min-height: 100vh;
+    line-height: 1.55;
+    overflow-x: clip;
+  }
 
-  a { color: inherit; text-decoration: none; }
-  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-  svg { display: block; flex-shrink: 0; }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--text);
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
 
   :focus-visible {
-    outline: 2px solid var(--accent-soft);
+    outline: 1.5px solid rgba(255, 255, 255, 0.7);
     outline-offset: 2px;
   }
 
-  .wrap {
-    width: 100%;
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 0 24px;
-  }
-
-  /* ---------- Architectural Ribbed Obsidian Backdrop ---------- */
-  .bg-ribs {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background:
-      radial-gradient(ellipse 70% 48% at 68% 18%, rgba(124, 58, 237, 0.13) 0%, transparent 65%),
-      repeating-linear-gradient(112deg, rgba(255, 255, 255, 0.018) 0px, rgba(255, 255, 255, 0.018) 1px, transparent 1px, transparent 42px);
-    mask-image: radial-gradient(ellipse 88% 82% at 50% 35%, #000 30%, rgba(0, 0, 0, 0.28) 76%, transparent 100%);
-    -webkit-mask-image: radial-gradient(ellipse 88% 82% at 50% 35%, #000 30%, rgba(0, 0, 0, 0.28) 76%, transparent 100%);
-  }
-
-  /* ---------- Top Scroll Progress Bar ---------- */
-  .scroll-progress {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, var(--accent), var(--accent-bright));
-    transform-origin: left center;
-    transform: scaleX(0);
-    z-index: 80;
-    pointer-events: none;
-    will-change: transform;
-  }
-
-  /* ---------- Header Navigation ---------- */
-  header {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    background: rgba(3, 3, 7, 0.8);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border-bottom: 1px solid var(--border);
-  }
-  .nav {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 64px;
-    gap: 16px;
-  }
-  .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    flex-shrink: 0;
-  }
-  .brand img {
-    width: 28px;
-    height: 28px;
-    border-radius: 7px;
-    border: 1px solid var(--border-strong);
-    object-fit: cover;
-  }
-  .brand-word {
-    font: 600 16px/1 var(--display);
-    letter-spacing: -0.02em;
-    color: var(--text);
-  }
-  .brand-ver {
-    font: 500 11px/1 var(--mono);
-    color: var(--accent-soft);
-    padding: 4px 8px;
-    border-radius: 6px;
-    background: var(--accent-dim);
-    border: 1px solid rgba(139, 92, 246, 0.28);
-  }
-  .nav-links {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-  }
-  .nav-link {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    min-height: 40px;
-    padding: 0 12px;
-    font-size: 13.5px;
-    font-weight: 500;
-    color: var(--text-2);
-    border-radius: 999px;
-    white-space: nowrap;
-    transition: color 150ms var(--ease-out), background-color 150ms var(--ease-out);
-  }
-  .nav-link::after {
-    content: "";
-    position: absolute;
-    left: 14px;
-    right: 14px;
-    bottom: 7px;
-    height: 1.5px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, var(--accent-soft), var(--cyan-rim));
-    transform: scaleX(0);
-    transform-origin: center;
-    transition: transform 220ms var(--ease-out);
-  }
-  .nav-link:hover {
-    color: var(--text);
-    background: rgba(255, 255, 255, 0.05);
-  }
-  .nav-link:hover::after { transform: scaleX(1); }
-
-  /* ---------- Interactive Buttons (Magnetic + Aura Bloom + Specular Glint + Icon Physics) ---------- */
-  .btn {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 46px;
-    padding: 0 22px;
-    border-radius: var(--r-btn);
-    font: 500 14px/1 var(--sans);
-    letter-spacing: -0.01em;
-    white-space: nowrap;
-    overflow: hidden;
-    touch-action: manipulation;
-    user-select: none;
-    will-change: transform;
-    transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), color 180ms var(--ease-out), box-shadow 220ms var(--ease-out);
-  }
-  .btn svg,
-  .copy-btn svg {
-    width: 16px;
-    height: 16px;
-    transition: transform 260ms var(--ease-spring);
-  }
-  .btn[download]:hover svg { transform: translateY(2.5px); }
-  .btn[href="#architecture"]:hover svg { transform: translateX(4px); }
-  .btn[href*="discord"]:hover svg { transform: rotate(-9deg) scale(1.1); }
-  .copy-btn:hover .copy-ico-clip { transform: translateY(-1px) scale(1.08); }
-
-  .btn-glint {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 120px;
-    height: 120px;
-    margin: -60px 0 0 -60px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.24) 0%, rgba(196, 181, 253, 0.1) 38%, transparent 72%);
-    opacity: 0;
-    pointer-events: none;
-    will-change: transform, opacity;
-    transition: opacity 200ms var(--ease-out);
-    z-index: 0;
-  }
-
-  .btn-shimmer::before {
-    content: "";
-    position: absolute;
-    top: -40%;
-    left: -60%;
-    width: 45%;
-    height: 180%;
-    background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.32) 50%, transparent 80%);
-    transform: translateX(-140%) skewX(-18deg);
-    transition: transform 580ms var(--ease-out);
-    pointer-events: none;
-    z-index: 1;
-  }
-  .btn-shimmer:hover::before {
-    transform: translateX(460%) skewX(-18deg);
-  }
-
-  .btn-conic-wrap {
-    position: relative;
-    display: inline-flex;
-    padding: 1.5px;
-    border-radius: 999px;
-    isolation: isolate;
-    touch-action: manipulation;
-    will-change: transform;
-  }
-  .btn-conic-clip {
-    position: relative;
-    width: 100%;
-    border-radius: inherit;
-    overflow: hidden;
-    display: inline-flex;
-  }
-  .btn-conic-wrap::after {
-    content: "";
-    position: absolute;
-    inset: -3px;
-    border-radius: inherit;
-    background: radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.45), rgba(56, 189, 248, 0.2) 55%, transparent 78%);
-    filter: blur(14px);
-    opacity: 0.34;
-    z-index: -2;
-    pointer-events: none;
-    transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out);
-  }
-  .btn-conic-wrap:hover::after {
-    opacity: 0.88;
-    transform: scale(1.06);
-  }
-  .btn-conic-ring {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 215%;
-    aspect-ratio: 1;
-    background: conic-gradient(from 0deg, transparent 0deg 140deg, #7c3aed 210deg, #c4b5fd 255deg, #38bdf8 295deg, transparent 335deg);
-    transform: translate(-50%, -50%) rotate(0deg);
-    animation: conic-spin 3.8s linear infinite;
-    z-index: -1;
-    pointer-events: none;
-  }
-  @keyframes conic-spin {
-    to { transform: translate(-50%, -50%) rotate(360deg); }
-  }
-  .btn-accent {
-    background: linear-gradient(180deg, #8b5cf6 0%, #6d28d9 100%);
-    color: #ffffff;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34);
-  }
-  .btn-accent:hover {
-    background: linear-gradient(180deg, #986ef8 0%, #7c3aed 100%);
-  }
-
-  .btn-glass {
-    background: rgba(255, 255, 255, 0.045);
-    color: var(--text);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
-  .btn-glass:hover {
-    background: rgba(255, 255, 255, 0.09);
-    border-color: rgba(167, 139, 250, 0.55);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 28px -8px rgba(124, 58, 237, 0.45);
-  }
-
-  .btn-nav {
-    min-height: 36px;
-    padding: 0 16px;
-    font-size: 13px;
-  }
-
-  .mag-label {
-    position: relative;
-    z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    will-change: transform;
-  }
-
-  .btn-ripple {
-    position: absolute;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.34);
-    transform: translate(-50%, -50%) scale(0);
-    opacity: 0.85;
-    pointer-events: none;
-    animation: btn-ripple-out 520ms var(--ease-out) forwards;
-  }
-  @keyframes btn-ripple-out {
-    to { transform: translate(-50%, -50%) scale(3.2); opacity: 0; }
-  }
-
-  /* ---------- Asymmetric Split Hero (Fits 100% Above Fold with 2-Toggle Card) ---------- */
-  main { position: relative; z-index: 1; }
-  .hero {
-    position: relative;
-    min-height: min(760px, calc(100dvh - 64px));
-    padding: 56px 0 64px;
-    display: flex;
-    align-items: center;
-    border-bottom: 1px solid var(--border);
-  }
-  .hero-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
-    gap: 48px;
-    align-items: center;
-  }
-
-  .hero-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    font: 500 11.5px/1 var(--mono);
-    letter-spacing: 0.06em;
-    color: var(--text-2);
-    padding: 7px 12px;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--border);
-    margin-bottom: 22px;
-  }
-  .hero-badge .dot-live {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--green);
-    box-shadow: 0 0 8px rgba(76, 195, 138, 0.7);
-  }
-
-  h1.hero-title {
-    font: 600 clamp(2.45rem, 4.8vw, 4rem)/1.03 var(--display);
-    letter-spacing: -0.035em;
-    margin-bottom: 20px;
-  }
-  .t-bright { color: #ffffff; }
-  .t-muted { color: #6e7588; }
-
-  .hero-lead {
-    max-width: 48ch;
-    font-size: 15.5px;
-    line-height: 1.65;
-    color: var(--text-muted);
-    margin-bottom: 28px;
-  }
-  .hero-lead strong {
-    color: var(--text);
-    font-weight: 500;
-  }
-
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 24px;
-  }
-
-  .hero-specs {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 14px;
-    font: 400 12px/1.4 var(--mono);
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* ---------- Hero Right Column: Compact 2-Toggle Interactive Card ---------- */
-  .mock-stage {
-    position: relative;
-    width: 100%;
-    max-width: 520px;
-    margin-left: auto;
-    perspective: 1200px;
-  }
-  .mock-ambient {
-    position: absolute;
-    inset: -24px;
-    background: radial-gradient(ellipse at center, rgba(124, 58, 237, 0.26) 0%, rgba(56, 189, 248, 0.06) 48%, transparent 74%);
-    filter: blur(28px);
-    opacity: 0.65;
-    pointer-events: none;
-    transition: opacity 320ms var(--ease-out);
-  }
-  .mock-ambient.is-hot { opacity: 1; }
-
-  .mock-frame {
-    position: relative;
-    padding: 1.5px;
-    border-radius: var(--r-panel);
-    isolation: isolate;
-    overflow: hidden;
-    box-shadow: 0 32px 88px -24px rgba(0, 0, 0, 0.88);
-  }
-  .mock-frame-ring {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 185%;
-    aspect-ratio: 1;
-    background: conic-gradient(from 0deg, rgba(255,255,255,0.08) 0deg 215deg, #8b5cf6 275deg, #c4b5fd 308deg, rgba(255,255,255,0.08) 345deg);
-    transform: translate(-50%, -50%) rotate(0deg);
-    animation: conic-spin 10s linear infinite;
-    z-index: -1;
-    pointer-events: none;
-  }
-  .mock-shell {
-    background: var(--surface);
-    border-radius: 18.5px;
-    overflow: hidden;
-  }
-  .mock-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 14px 18px;
-    background: var(--surface-2);
-    border-bottom: 1px solid var(--border);
-  }
-  .mock-bar-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .mock-dots {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .mock-dots i {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
+  img, svg {
     display: block;
-    background: rgba(255, 255, 255, 0.14);
   }
-  .mock-dots i:first-child { background: #ef4444; }
-  .mock-dots i:nth-child(2) { background: #f59e0b; }
-  .mock-dots i:nth-child(3) { background: #10b981; }
-  .mock-bar-title {
-    font: 600 12px/1 var(--mono);
-    letter-spacing: 0.08em;
-    color: var(--text-2);
-  }
-  .mock-sound-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 28px;
-    padding: 0 10px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--border);
-    font: 500 11px/1 var(--mono);
-    color: var(--text-2);
-    transition: border-color 150ms var(--ease-out), color 150ms var(--ease-out), background-color 150ms var(--ease-out);
-  }
-  .mock-sound-btn:hover {
-    border-color: var(--border-strong);
-    color: var(--text);
-  }
-  .mock-sound-btn svg { width: 13px; height: 13px; }
-
-  .mock-body {
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .mrow {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    padding: 16px;
-    min-height: 70px;
-    border-radius: 13px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    cursor: pointer;
-    touch-action: manipulation;
-    user-select: none;
-    overflow: hidden;
-    transition: transform 140ms var(--ease-out), border-color 180ms var(--ease-out), background-color 180ms var(--ease-out), box-shadow 220ms var(--ease-out);
-  }
-  .mrow:hover {
-    border-color: var(--border-strong);
-    background: var(--surface-3);
-  }
-  .mrow:active { transform: scale(0.985); }
-  .mrow.is-on {
-    border-color: var(--accent-border);
-    background: linear-gradient(90deg, rgba(124, 58, 237, 0.16) 0%, rgba(19, 22, 36, 0.96) 68%);
-    box-shadow: inset 0 1px 0 rgba(196, 181, 253, 0.16);
-  }
-  .mfeat {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    min-width: 0;
-  }
-  .mfeat-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    display: grid;
-    place-items: center;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--border);
-    color: var(--text-muted);
-    flex-shrink: 0;
-    transition: transform 220ms var(--ease-spring), color 180ms var(--ease-out), border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
-  }
-  .mrow.is-on .mfeat-icon {
-    color: var(--accent-bright);
-    border-color: var(--accent-border);
-    background: rgba(124, 58, 237, 0.24);
-    transform: scale(1.05);
-  }
-  .mfeat-icon svg { width: 18px; height: 18px; }
-  .mfeat-copy {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-  .mfeat-title {
-    font: 600 15px/1.25 var(--sans);
-    color: var(--text);
-  }
-  .mfeat-sub {
-    font: 400 12px/1.35 var(--mono);
-    color: var(--text-muted);
-  }
-
-  .mtoggle {
-    position: relative;
-    width: 46px;
-    height: 26px;
-    border-radius: 999px;
-    background: #232738;
-    border: 1px solid var(--border);
-    flex-shrink: 0;
-    transition: background-color 200ms var(--ease-out), border-color 200ms var(--ease-out);
-  }
-  .mtoggle-knob {
-    position: absolute;
-    top: 3px;
-    left: 3px;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: #cbd5e1;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
-    transform: translateX(0) scale(1);
-    transition: transform 280ms var(--ease-spring), background-color 180ms var(--ease-out);
-  }
-  .mrow.is-on .mtoggle {
-    background: var(--accent);
-    border-color: var(--accent-soft);
-  }
-  .mrow.is-on .mtoggle-knob {
-    transform: translateX(20px) scale(1.04);
-    background: #ffffff;
-  }
-  .mrow:active .mtoggle-knob { width: 21px; }
-
-  .mock-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 13px 18px;
-    background: var(--surface-2);
-    border-top: 1px solid var(--border);
-    font: 500 11.5px/1.2 var(--mono);
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .mstatus {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--green);
-    transition: color 180ms var(--ease-out);
-  }
-  .mstatus .sdot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--green);
-    box-shadow: 0 0 10px rgba(76, 195, 138, 0.65);
-    transition: background-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
-  }
-  .mstatus.idle { color: var(--text-muted); }
-  .mstatus.idle .sdot { background: var(--text-muted); box-shadow: none; }
-
-  .spark {
-    position: fixed;
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 95;
-  }
-
-  /* ---------- Horizontal Technical Ticker ---------- */
-  .ticker-band {
-    border-bottom: 1px solid var(--border);
-    background: rgba(13, 15, 24, 0.55);
-    overflow: hidden;
-    padding: 14px 0;
-  }
-  .ticker-track {
-    display: flex;
-    width: max-content;
-    white-space: nowrap;
-    animation: ticker-scroll 34s linear infinite;
-    will-change: transform;
-  }
-  .ticker-band:hover .ticker-track { animation-play-state: paused; }
-  @keyframes ticker-scroll {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
-  }
-  .ticker-group {
-    display: inline-flex;
-    align-items: center;
-    gap: 28px;
-    padding-right: 28px;
-  }
-  .ticker-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font: 500 12px/1 var(--mono);
-    color: var(--text-2);
-    letter-spacing: 0.04em;
-  }
-  .ticker-item i {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--accent-soft);
-    display: inline-block;
-  }
-
-  /* ---------- Section Headers ---------- */
-  section.chapter {
-    padding: 84px 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .chapter-head {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    margin-bottom: 44px;
-  }
-  .chapter-num {
-    font: 500 12px/1 var(--mono);
-    color: var(--accent-soft);
-    padding: 5px 11px;
-    border-radius: 999px;
-    border: 1px solid rgba(139, 92, 246, 0.34);
-    background: rgba(124, 58, 237, 0.1);
-    margin-bottom: 16px;
-  }
-  h2.chapter-title {
-    font: 600 clamp(1.95rem, 3.8vw, 3rem)/1.08 var(--display);
-    letter-spacing: -0.03em;
-    margin-bottom: 14px;
-  }
-  .chapter-sub {
-    max-width: 56ch;
-    font-size: 15px;
-    line-height: 1.65;
-    color: var(--text-muted);
-  }
-  .chapter-sub strong { color: var(--text); font-weight: 500; }
-
-  /* ---------- Chapter 01: Bento System Architecture (Numbered + Sheen + Smooth Hover Physics) ---------- */
-  .bento-grid {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 16px;
-    perspective: 1400px;
-  }
-  .bcard {
-    position: relative;
-    grid-column: span 6;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, var(--surface) 48%, #07080e 100%);
-    border: 1px solid var(--border);
-    border-radius: var(--r-card);
-    padding: 28px;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 20px;
-    transform-style: preserve-3d;
-    will-change: transform;
-    transition: border-color 220ms var(--ease-out);
-  }
-  .bcard::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(180deg, rgba(167, 139, 250, 0.44) 0%, rgba(124, 58, 237, 0.14) 38%, rgba(255, 255, 255, 0.02) 100%);
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
-    opacity: 0.72;
-    transition: opacity 240ms var(--ease-out);
-  }
-  /* Diagonal specular sheen sweep learned from LunarExternal cards */
-  .bcard::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 55%;
-    height: 100%;
-    background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.045), transparent);
-    transform: translateX(-160%);
-    transition: transform 680ms var(--ease-out);
-    pointer-events: none;
-  }
-  .bcard:hover::after { transform: translateX(260%); }
-  .bcard:hover::before { opacity: 1; }
-  .bcard.is-wide { grid-column: span 7; }
-  .bcard.is-narrow { grid-column: span 5; }
-  .bcard.is-violet {
-    background: radial-gradient(circle at 15% 0%, rgba(124, 58, 237, 0.24) 0%, rgba(56, 189, 248, 0.06) 35%, var(--surface) 70%);
-    border-color: rgba(139, 92, 246, 0.34);
-  }
-  .bcard:hover { border-color: rgba(167, 139, 250, 0.5); }
-
-  .bcard-glow {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 420px;
-    height: 420px;
-    margin: -210px 0 0 -210px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(167, 139, 250, 0.22) 0%, rgba(124, 58, 237, 0.09) 34%, rgba(56, 189, 248, 0.03) 56%, transparent 74%);
-    opacity: 0;
-    pointer-events: none;
-    will-change: transform, opacity;
-    transition: opacity 280ms var(--ease-out);
-  }
-  .bcard-inner { position: relative; z-index: 1; }
-  .bcard-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 14px;
-    gap: 10px;
-  }
-  .bcard-idx-wrap {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .bcard-num {
-    font: 500 11px/1 var(--mono);
-    color: var(--text-muted);
-    transition: color 200ms var(--ease-out);
-  }
-  .bcard:hover .bcard-num { color: var(--cyan-rim); }
-  .bicon {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    display: grid;
-    place-items: center;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    color: var(--accent-soft);
-    transition: transform 240ms var(--ease-spring), border-color 200ms var(--ease-out), background-color 200ms var(--ease-out);
-  }
-  .bcard:hover .bicon {
-    transform: translateY(-2px) scale(1.06);
-    border-color: var(--accent-border);
-    background: var(--accent-dim);
-    color: var(--accent-bright);
-  }
-  .bicon svg { width: 18px; height: 18px; }
-  .bchip {
-    font: 500 11px/1 var(--mono);
-    color: var(--text-2);
-    padding: 5px 9px;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--border);
-  }
-  .bcard h3 {
-    font: 600 19px/1.2 var(--display);
-    letter-spacing: -0.02em;
-    color: var(--text);
-    margin-bottom: 8px;
-  }
-  .bcard p {
-    font-size: 14px;
-    line-height: 1.6;
-    color: var(--text-2);
-  }
-
-  .bento-terminal {
-    position: relative;
-    z-index: 1;
-    padding: 14px;
-    border-radius: 10px;
-    background: rgba(3, 3, 7, 0.72);
-    border: 1px solid var(--border);
-    font: 400 12px/1.6 var(--mono);
-    color: var(--text-2);
-  }
-  .bento-terminal .kw { color: var(--accent-soft); }
-  .bento-terminal .ok { color: var(--green); }
-  .bento-pills {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .bpill {
-    font: 500 11.5px/1 var(--mono);
-    padding: 6px 10px;
-    border-radius: 7px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--border);
-    color: var(--text-2);
-    transition: border-color 180ms var(--ease-out), color 180ms var(--ease-out);
-  }
-  .bcard:hover .bpill { border-color: rgba(167, 139, 250, 0.28); color: var(--text); }
-
-  /* ---------- Chapter 02: System Requirements & Changelog (Clean Technical Tables) ---------- */
-  .specs-table {
-    max-width: 920px;
-    margin: 0 auto;
-    border-top: 1px solid var(--border);
-  }
-  .spec-row {
-    display: grid;
-    grid-template-columns: minmax(160px, 0.42fr) minmax(0, 1fr);
-    gap: 16px;
-    padding: 18px 8px;
-    border-bottom: 1px solid var(--border);
-    align-items: center;
-    transition: background-color 180ms var(--ease-out);
-  }
-  .spec-row:hover { background: rgba(255, 255, 255, 0.02); }
-  .spec-key {
-    font: 400 14px/1.4 var(--sans);
-    color: var(--text-muted);
-  }
-  .spec-val {
-    font: 500 14px/1.4 var(--sans);
-    color: var(--text);
-  }
-
-  .updates-list {
-    max-width: 920px;
-    margin: 0 auto;
-    border-top: 1px solid var(--border);
-  }
-  .update-row {
-    display: grid;
-    grid-template-columns: 110px minmax(0, 1fr);
-    gap: 24px;
-    padding: 26px 8px;
-    border-bottom: 1px solid var(--border);
-    align-items: start;
-  }
-  .update-ver {
-    font: 500 13px/1.2 var(--mono);
-    color: var(--cyan-rim);
-    padding-top: 2px;
-  }
-  .update-body h3 {
-    font: 600 16.5px/1.3 var(--display);
-    color: var(--text);
-    margin-bottom: 6px;
-  }
-  .update-body p {
-    font-size: 14px;
-    line-height: 1.65;
-    color: var(--text-2);
-    margin-bottom: 8px;
-  }
-  .update-body code {
-    font: 500 12.5px/1 var(--mono);
-    color: var(--accent-bright);
-    padding: 2px 6px;
-    border-radius: 5px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid var(--border);
-  }
-  .update-date {
-    font: 500 11px/1 var(--mono);
-    letter-spacing: 0.06em;
-    color: var(--text-muted);
-  }
-
-  /* ---------- Chapter 04: Download & SHA256 Verification ---------- */
-  .dl-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-    gap: 20px;
-    align-items: stretch;
-  }
-  .dl-featured-wrap {
-    position: relative;
-    padding: 1.5px;
-    border-radius: var(--r-panel);
-    isolation: isolate;
-    overflow: hidden;
-  }
-  .dl-featured-ring {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 190%;
-    aspect-ratio: 1;
-    background: conic-gradient(from 0deg, transparent 0deg 200deg, #7c3aed 265deg, #c4b5fd 300deg, transparent 345deg);
-    transform: translate(-50%, -50%) rotate(0deg);
-    animation: conic-spin 8s linear infinite;
-    z-index: -1;
-    pointer-events: none;
-  }
-  .dl-panel {
-    height: 100%;
-    background: var(--surface);
-    border-radius: 18.5px;
-    padding: 32px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 24px;
-  }
-  .dl-panel-plain {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--r-panel);
-    padding: 32px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 24px;
-  }
-  .dl-specs {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .spec-tile {
-    padding: 12px 14px;
-    border-radius: 10px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-  }
-  .spec-k { font: 400 11px/1.2 var(--mono); color: var(--text-muted); margin-bottom: 4px; }
-  .spec-v { font: 500 14px/1.2 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
-  .spec-v.is-ok { color: var(--green); }
-
-  .hash-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 14px;
-    border-radius: 10px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-  }
-  .hash-code {
-    font: 400 12px/1.5 var(--mono);
-    color: var(--text-2);
-    word-break: break-all;
-    user-select: all;
-  }
-  .copy-btn {
-    position: relative;
-    overflow: hidden;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-width: 96px;
-    min-height: 38px;
-    padding: 0 14px;
-    border-radius: 999px;
-    background: var(--surface-2);
-    border: 1px solid var(--border-strong);
-    font: 500 12px/1 var(--mono);
-    color: var(--text);
-    flex-shrink: 0;
-    will-change: transform;
-    transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out), transform 140ms var(--ease-out);
-  }
-  .copy-btn:hover { background: var(--surface-3); border-color: var(--accent-soft); }
-  .copy-btn:active { transform: scale(0.95); }
-  .copy-btn.is-copied {
-    background: var(--green-dim);
-    border-color: rgba(76, 195, 138, 0.45);
-    color: var(--green);
-  }
-  .copy-ico-wrap { position: relative; width: 14px; height: 14px; }
-  .copy-ico-wrap svg {
-    position: absolute;
-    inset: 0;
-    width: 14px;
-    height: 14px;
-    transition: opacity 160ms var(--ease-out), transform 180ms var(--ease-out);
-  }
-  .copy-ico-check { opacity: 0; transform: scale(0.7); }
-  .copy-btn.is-copied .copy-ico-clip { opacity: 0; transform: scale(0.7); }
-  .copy-btn.is-copied .copy-ico-check { opacity: 1; transform: scale(1); }
-
-  .certutil-box {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 14px;
-    border-radius: 10px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    font: 400 12px/1.6 var(--mono);
-    color: var(--text-muted);
-    flex-wrap: wrap;
-  }
-  .certutil-box code { color: var(--text-2); }
-
-  /* ---------- FAQ Accordion ---------- */
-  .faq-wrap {
-    max-width: 780px;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-  }
-  .faq-item { border-bottom: 1px solid var(--border); }
-  .faq-btn {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 20px 4px;
-    text-align: left;
-    font: 500 16px/1.35 var(--sans);
-    color: var(--text);
-    transition: color 150ms var(--ease-out);
-  }
-  .faq-btn:hover { color: var(--accent-bright); }
-  .faq-plus {
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    color: var(--text-2);
-    flex-shrink: 0;
-    transition: transform 240ms var(--ease-out), background-color 180ms var(--ease-out), color 180ms var(--ease-out);
-  }
-  .faq-item.is-open .faq-plus {
-    transform: rotate(45deg);
-    background: var(--accent-dim);
-    border-color: var(--accent-border);
-    color: var(--accent-bright);
-  }
-  .faq-panel {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows 260ms var(--ease-out);
-  }
-  .faq-item.is-open .faq-panel { grid-template-rows: 1fr; }
-  .faq-panel-inner { overflow: hidden; }
-  .faq-answer {
-    padding: 0 4px 20px;
-    font-size: 14.5px;
-    line-height: 1.65;
-    color: var(--text-2);
-  }
-
-  /* ---------- Discord Band, Back-to-Top Pill & Footer ---------- */
-  .discord-banner {
-    position: relative;
-    background: radial-gradient(circle at 88% 50%, rgba(124, 58, 237, 0.18) 0%, var(--surface) 56%);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--r-panel);
-    padding: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 28px;
-    flex-wrap: wrap;
-  }
-  footer { padding: 36px 0; }
-  .foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 20px;
-  }
-  .foot-links {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  .foot-links a {
-    padding: 8px 12px;
-    border-radius: 8px;
-    font-size: 13px;
-    color: var(--text-muted);
-    transition: color 140ms var(--ease-out), background-color 140ms var(--ease-out);
-  }
-  .foot-links a:hover { color: var(--text); background: var(--surface-2); }
-
-  .to-top {
-    position: fixed;
-    right: 24px;
-    bottom: 24px;
-    z-index: 60;
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    background: rgba(19, 22, 36, 0.88);
-    border: 1px solid var(--border-strong);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    display: grid;
-    place-items: center;
-    color: var(--text-2);
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(10px);
-    transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out);
-  }
-  .to-top.is-visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
-  .to-top:hover { color: #ffffff; border-color: var(--accent-soft); }
-  .to-top svg { width: 16px; height: 16px; }
-
-  /* ---------- Reveal Stagger + Toast + A11y ---------- */
-  .rv {
-    opacity: 0;
-    transform: translateY(16px);
-    transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
-    transition-delay: var(--d, 0ms);
-  }
-  .rv.in { opacity: 1; transform: translateY(0); }
-
-  #toast {
-    position: fixed;
-    left: 24px;
-    bottom: 24px;
-    z-index: 90;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    pointer-events: none;
-  }
-  .toast-item {
-    padding: 10px 14px;
-    border-radius: 10px;
-    background: var(--surface-2);
-    border: 1px solid var(--accent-border);
-    font: 500 12.5px/1.3 var(--mono);
-    color: var(--text);
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
-    opacity: 0;
-    transform: translateY(8px);
-    transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
-  }
-  .toast-item.is-shown { opacity: 1; transform: translateY(0); }
 
   .sr-only {
     position: absolute;
     width: 1px;
     height: 1px;
-    padding: 0;
-    margin: -1px;
     overflow: hidden;
-    clip: rect(0, 0, 0, 0);
+    clip: rect(0 0 0 0);
     white-space: nowrap;
-    border: 0;
   }
 
-  /* ---------- Responsive ---------- */
-  @media (max-width: 960px) {
-    .hero-grid,
-    .dl-grid {
-      grid-template-columns: 1fr;
-      gap: 32px;
+  .container {
+    width: 100%;
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ── Top Navigation ────────────────────────────────────────────── */
+  .topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 60;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    background: rgba(7, 7, 9, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    transition: background 0.25s var(--ease), border-color 0.25s var(--ease);
+  }
+
+  .topbar.scrolled {
+    background: rgba(7, 7, 9, 0.92);
+    border-color: var(--border-strong);
+  }
+
+  .topbar-inner {
+    width: 100%;
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.08em;
+    color: var(--text);
+  }
+
+  .brand img {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    object-fit: cover;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .nav-links a {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-2);
+    transition: color 0.18s ease;
+  }
+
+  .nav-links a:hover {
+    color: var(--text);
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .nav-discord {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-2);
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.02);
+    transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+  }
+
+  .nav-discord:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .nav-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--text);
+    color: var(--bg);
+    transition: transform 0.18s var(--ease), opacity 0.18s ease;
+  }
+
+  .nav-cta:hover {
+    transform: translateY(-1px);
+    opacity: 0.92;
+  }
+
+  /* ── Hero + Monochrome Cursor Lantern & Tiny Starfield ─────────── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    padding: 96px 0 64px;
+    overflow: hidden;
+    background: #070709;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .lantern-stage {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    z-index: 0;
+  }
+
+  .lantern-stack {
+    position: absolute;
+    top: 0;
+    left: -18%;
+    width: 136%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .lantern-stack--dark {
+    filter: brightness(0.86) contrast(1.1);
+    opacity: 0.96;
+  }
+
+  .lantern-stack--lit {
+    --lx: 54%;
+    --ly: 46%;
+    --lr: 380px;
+    opacity: 1;
+    -webkit-mask-image: radial-gradient(circle var(--lr) at var(--lx) var(--ly),
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 0.92) 38%,
+      rgba(0, 0, 0, 0.42) 70%,
+      rgba(0, 0, 0, 0) 100%);
+    mask-image: radial-gradient(circle var(--lr) at var(--lx) var(--ly),
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 0.92) 38%,
+      rgba(0, 0, 0, 0.42) 70%,
+      rgba(0, 0, 0, 0) 100%);
+  }
+
+  .lantern-glow {
+    position: absolute;
+    inset: 0;
+    --lx: 54%;
+    --ly: 46%;
+    pointer-events: none;
+    background: radial-gradient(
+      circle 420px at var(--lx) var(--ly),
+      rgba(255, 255, 255, 0.075) 0%,
+      rgba(255, 255, 255, 0.025) 45%,
+      transparent 78%
+    );
+  }
+
+  .p-layer {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+    transform: translate3d(var(--tx, 0px), 0, 0);
+  }
+
+  .p-layer svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, rgba(7, 7, 9, 0.52) 0%, rgba(7, 7, 9, 0.10) 50%, rgba(7, 7, 9, 0.24) 100%),
+      linear-gradient(180deg, rgba(7, 7, 9, 0.36) 0%, transparent 20%, transparent 78%, rgba(7, 7, 9, 0.98) 100%);
+  }
+
+  .hero-grid {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    align-items: center;
+    gap: 56px;
+  }
+
+  /* Hero Left Column (Monochrome Minimalist) */
+  .hero-copy {
+    max-width: 540px;
+  }
+
+  .release-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: rgba(14, 14, 17, 0.84);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--text-2);
+    margin-bottom: 24px;
+  }
+
+  .release-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.55);
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(46px, 6.2vw, 76px);
+    line-height: 0.94;
+    letter-spacing: -0.04em;
+    color: var(--text);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .hero-title span {
+    display: block;
+    color: #9A9AA3;
+  }
+
+  .hero-kicker {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 22px;
+  }
+
+  .hero-desc {
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--text-2);
+    max-width: 460px;
+    margin-bottom: 30px;
+  }
+
+  .hero-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 46px;
+    padding: 0 24px;
+    border-radius: var(--radius-sm);
+    background: var(--text);
+    color: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: transform 0.2s var(--ease), background 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    background: #FFFFFF;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0) scale(0.985);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 46px;
+    padding: 0 22px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: rgba(14, 14, 17, 0.78);
+    color: var(--text-2);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: transform 0.2s var(--ease), border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+  }
+
+  .btn-secondary:hover {
+    transform: translateY(-2px);
+    color: var(--text);
+    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(24, 24, 29, 0.92);
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .hero-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .hero-meta-item strong {
+    color: var(--text-2);
+    font-weight: 500;
+  }
+
+  .lantern-hint {
+    margin-top: 22px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+  }
+
+  /* ── Interactive Client Window (Lunar B&W Reference Style) ─────── */
+  .client-shell {
+    position: relative;
+    border-radius: 12px;
+    background: #0B0B0D;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow:
+      0 28px 64px rgba(0, 0, 0, 0.78),
+      0 0 0 1px rgba(255, 255, 255, 0.025) inset;
+    overflow: hidden;
+  }
+
+  .client-titlebar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    background: #0D0D0F;
+  }
+
+  .win-dots {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .win-dots span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: block;
+  }
+
+  .win-dots span:nth-child(1) { background: #E5534B; }
+  .win-dots span:nth-child(2) { background: #D29922; }
+  .win-dots span:nth-child(3) { background: #3FB950; }
+
+  .client-caption {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: #A1A1AA;
+    white-space: nowrap;
+  }
+
+  .client-caption img {
+    width: 15px;
+    height: 15px;
+    border-radius: 4px;
+    filter: grayscale(1) contrast(1.1);
+  }
+
+  .client-win-controls {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 11px;
+    color: #71717A;
+  }
+
+  .sfx-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    color: #71717A;
+    transition: color 0.16s ease, background 0.16s ease;
+  }
+
+  .sfx-icon-btn:hover {
+    color: #E4E4E7;
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .sfx-icon-btn[aria-pressed="true"] {
+    color: #E4E4E7;
+  }
+
+  .win-glyphs {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1;
+    color: #71717A;
+    user-select: none;
+  }
+
+  .client-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    background: #0D0D0F;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .client-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .client-tab {
+    position: relative;
+    padding: 12px 13px;
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #71717A;
+    white-space: nowrap;
+    transition: color 0.18s ease;
+  }
+
+  .client-tab:hover {
+    color: #D4D4D8;
+  }
+
+  .client-tab[aria-selected="true"] {
+    color: #FFFFFF;
+  }
+
+  .client-tab[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    bottom: 0;
+    height: 2px;
+    background: #FFFFFF;
+  }
+
+  .client-body {
+    padding: 16px;
+    min-height: 492px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    background: #0A0A0C;
+  }
+
+  @media (min-width: 721px) {
+    .client-body {
+      height: 492px;
     }
-    .mock-stage { margin-left: 0; max-width: 100%; }
-    .hero { min-height: auto; padding: 48px 0 60px; }
-    .bcard.is-wide, .bcard.is-narrow { grid-column: span 6; }
   }
 
-  @media (max-width: 640px) {
-    .nav-link { display: none; }
-    .brand-ver { display: none; }
-    section.chapter { padding: 60px 0; }
-    .mock-body { padding: 14px; }
-    .mrow { padding: 14px; }
-    .bcard, .bcard.is-wide, .bcard.is-narrow { grid-column: span 12; padding: 22px; }
-    .spec-row,
-    .update-row { grid-template-columns: 1fr; gap: 6px; }
-    .dl-panel, .dl-panel-plain, .discord-banner { padding: 24px; }
-    .dl-specs { grid-template-columns: 1fr; }
-    .hash-row { flex-direction: column; align-items: stretch; }
-    .copy-btn { width: 100%; min-height: 44px; }
+  .tab-panel {
+    display: none;
+    flex-direction: column;
+    gap: 11px;
+    flex: 1;
+  }
+
+  .tab-panel.active {
+    display: flex;
+    animation: panelFade 0.18s var(--ease);
+  }
+
+  @keyframes panelFade {
+    from { opacity: 0; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .ui-group {
+    border: 1px solid rgba(255, 255, 255, 0.075);
+    border-radius: 10px;
+    background: #0D0D0F;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ui-group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #F4F4F5;
+    padding-bottom: 7px;
+    margin-bottom: 1px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  .ui-group-head span:last-child {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: #52525B;
+  }
+
+  .ui-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 27px;
+  }
+
+  .ui-row-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 400;
+    color: #D4D4D8;
+    letter-spacing: -0.005em;
+  }
+
+  .ui-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 23px;
+    min-width: 38px;
+    padding: 0 10px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.02);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    color: #D4D4D8;
+    white-space: nowrap;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+
+  .ui-pill:hover {
+    color: #FFFFFF;
+    border-color: rgba(255, 255, 255, 0.34);
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .ui-pill--static {
+    cursor: default;
+    border-color: rgba(255, 255, 255, 0.09);
+    color: #A1A1AA;
+  }
+
+  .ui-pill--static:hover {
+    color: #A1A1AA;
+    border-color: rgba(255, 255, 255, 0.09);
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .ui-pill--action {
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .ui-pill--action:hover {
+    background: #FFFFFF;
+    color: #09090B;
+    border-color: #FFFFFF;
+  }
+
+  /* Strict Lunar B&W toggle switch */
+  .switch {
+    position: relative;
+    width: 36px;
+    height: 20px;
+    border-radius: 999px;
+    background: #27272A;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: background 0.18s var(--ease), border-color 0.18s ease;
+    flex-shrink: 0;
+  }
+
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #71717A;
+    transition: transform 0.18s var(--ease), background 0.18s ease;
+  }
+
+  .switch[aria-checked="true"] {
+    background: #FFFFFF;
+    border-color: #FFFFFF;
+  }
+
+  .switch[aria-checked="true"]::after {
+    transform: translateX(16px);
+    background: #09090B;
+  }
+
+  /* Strict Lunar B&W slider with white filled progress track */
+  .slider-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 2px;
+  }
+
+  .slider-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 400;
+    color: #D4D4D8;
+  }
+
+  .slider-val {
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: #FFFFFF;
+  }
+
+  .range-input {
+    --pct: 50%;
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 3px;
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      #FFFFFF 0%,
+      #FFFFFF var(--pct),
+      rgba(255, 255, 255, 0.16) var(--pct),
+      rgba(255, 255, 255, 0.16) 100%
+    );
+    outline: none;
+    cursor: pointer;
+  }
+
+  .range-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+  }
+
+  .range-input::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: none;
+    cursor: pointer;
+  }
+
+  .client-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    background: #0D0D0F;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    color: #71717A;
+  }
+
+  .client-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #D4D4D8;
+  }
+
+  .status-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #FFFFFF;
+  }
+
+  /* ── Lower Scroll-Scrubbed Video Stage (#features through #faq) ── */
+  .lower-stage {
+    position: relative;
+    background: #070709;
+    overflow-x: clip;
+  }
+
+  .lower-scrub {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    width: 100%;
+    margin-bottom: -100vh;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background: #070709;
+  }
+
+  .lower-scrub__video,
+  .lower-scrub__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 54%;
+    filter: grayscale(1) contrast(1.08) brightness(0.86);
+    opacity: 0;
+    transition: opacity 0.45s ease;
+    pointer-events: none;
+  }
+
+  .lower-scrub.has-video .lower-scrub__video {
+    opacity: 0.28;
+  }
+
+  .lower-scrub.has-frames .lower-scrub__canvas {
+    opacity: 0.28;
+  }
+
+  .lower-scrub.has-frames .lower-scrub__video {
+    opacity: 0;
+  }
+
+  .lower-scrub__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      linear-gradient(
+        180deg,
+        #070709 0%,
+        rgba(7, 7, 9, 0.34) 18%,
+        rgba(7, 7, 9, 0.22) 52%,
+        rgba(7, 7, 9, 0.36) 82%,
+        #070709 100%
+      );
+  }
+
+  /* ── Shared Section Rhythm ─────────────────────────────────────── */
+  .section {
+    position: relative;
+    z-index: 1;
+    padding: 88px 0;
+    background: transparent;
+  }
+
+  .section--alt {
+    background: transparent;
+  }
+
+  .section-head {
+    max-width: 620px;
+    margin-bottom: 48px;
+  }
+
+  .section-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent-soft);
+    margin-bottom: 14px;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(28px, 3.6vw, 40px);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    color: var(--text);
+    margin-bottom: 14px;
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.85);
+  }
+
+  .section-lead {
+    font-size: 15px;
+    color: var(--text-2);
+    line-height: 1.65;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.8);
+  }
+
+  /* ── Feature Cards ─────────────────────────────────────────────── */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .feature-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 24px;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    transition: transform 0.25s var(--ease), border-color 0.25s ease, background 0.25s ease;
+  }
+
+  .feature-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+    background: var(--surface-2);
+  }
+
+  .feature-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-2);
+    margin-bottom: 16px;
+  }
+
+  .feature-card h3 {
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .feature-card p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-2);
+  }
+
+  .feature-spec {
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* ── Architecture Chain ────────────────────────────────────────── */
+  .pipeline {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .pipe-step {
+    padding: 24px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .pipe-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--ice);
+    margin-bottom: 12px;
+  }
+
+  .pipe-step h3 {
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .pipe-step p {
+    font-size: 14px;
+    color: var(--text-2);
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  .pipe-code {
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: rgba(7, 7, 9, 0.85);
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-2);
+    overflow-x: auto;
+  }
+
+  /* ── Changelog ─────────────────────────────────────────────────── */
+  .changelog-list {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--surface);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .changelog-item {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 24px;
+    padding: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .changelog-item:last-child {
+    border-bottom: none;
+  }
+
+  .cl-ver {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .cl-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .cl-badge {
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.09);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+  }
+
+  .cl-date {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .cl-notes {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .cl-notes li {
+    position: relative;
+    padding-left: 16px;
+    font-size: 14px;
+    color: var(--text-2);
+  }
+
+  .cl-notes li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 9px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--text-muted);
+  }
+
+  /* ── Download & System Info + Disclaimer ───────────────────────── */
+  .download-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 24px;
+    align-items: stretch;
+  }
+
+  .dl-card, .info-card {
+    min-width: 0;
+    padding: 28px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .dl-specs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .dl-spec {
+    min-width: 0;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: rgba(7, 7, 9, 0.72);
+    border: 1px solid var(--border);
+  }
+
+  .dl-spec-k {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .dl-spec-v {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .hash-box {
+    min-width: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: rgba(7, 7, 9, 0.85);
+    border: 1px solid var(--border);
+  }
+
+  .hash-val {
+    min-width: 0;
+    flex: 1 1 0%;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .copy-btn {
+    flex-shrink: 0;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 5px;
+    border: 1px solid var(--border-strong);
+    background: rgba(255, 255, 255, 0.04);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text);
+    transition: background 0.15s ease;
+  }
+
+  .copy-btn:hover {
+    background: rgba(255, 255, 255, 0.11);
+  }
+
+  .disclaimer-box {
+    padding: 16px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .disclaimer-title {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .disclaimer-box p {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-2);
+  }
+
+  .req-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .req-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .req-list li:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .req-list span {
+    color: var(--text-muted);
+  }
+
+  .req-list strong {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  /* ── FAQ Accordion ─────────────────────────────────────────────── */
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 820px;
+  }
+
+  .faq-item {
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    overflow: hidden;
+  }
+
+  .faq-trigger {
+    width: 100%;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    text-align: left;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .faq-chevron {
+    flex-shrink: 0;
+    color: var(--text-muted);
+    transition: transform 0.22s var(--ease);
+  }
+
+  .faq-item[data-open="true"] .faq-chevron {
+    transform: rotate(180deg);
+    color: var(--text);
+  }
+
+  .faq-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.24s var(--ease);
+  }
+
+  .faq-item[data-open="true"] .faq-content {
+    grid-template-rows: 1fr;
+  }
+
+  .faq-inner {
+    overflow: hidden;
+  }
+
+  .faq-inner p {
+    padding: 0 20px 18px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--text-2);
+  }
+
+  /* ── Minimal Footer ────────────────────────────────────────────── */
+  .footer {
+    position: relative;
+    z-index: 2;
+    padding: 36px 0;
+    background: #070709;
+    border-top: 1px solid var(--border);
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .footer-links {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .footer-links a:hover {
+    color: var(--text);
+  }
+
+  /* ── Scroll Reveal ─────────────────────────────────────────────── */
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.65s var(--ease-reveal), transform 0.65s var(--ease-reveal);
+  }
+
+  .js [data-reveal="visible"] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── Responsive ────────────────────────────────────────────────── */
+  @media (max-width: 980px) {
+    .hero-scrim {
+      background: linear-gradient(180deg, rgba(7, 7, 9, 0.58) 0%, rgba(7, 7, 9, 0.52) 52%, rgba(7, 7, 9, 0.88) 100%);
+    }
+
+    .hero-grid {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+
+    .hero {
+      min-height: auto;
+      padding: 108px 0 64px;
+    }
+
+    .feature-grid,
+    .pipeline,
+    .download-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .nav-links {
+      display: none;
+    }
+
+    .client-titlebar {
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+    }
+
+    .client-caption {
+      font-size: 11px;
+    }
+
+    .win-glyphs {
+      display: none;
+    }
+
+    .client-tabs {
+      justify-content: space-between;
+      padding: 0 12px;
+      gap: 0;
+    }
+
+    .client-tab {
+      padding: 11px 8px;
+      font-size: 11.5px;
+    }
+
+    .client-body {
+      min-height: 492px;
+    }
+
+    .ui-row-title {
+      font-size: 12.5px;
+    }
+
+    .changelog-item {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .dl-specs {
+      grid-template-columns: 1fr;
+    }
+
+    .dl-card, .info-card {
+      padding: 20px;
+    }
+
+    .dl-card .hero-cta-row a {
+      width: 100%;
+    }
+
+    .section {
+      padding: 64px 0;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    .rv { opacity: 1 !important; transform: none !important; transition: none !important; }
-    .btn-conic-ring, .dl-featured-ring, .mock-frame-ring, .ticker-track {
-      animation: none !important;
+    html {
+      scroll-behavior: auto;
     }
-    .btn, .btn::before, .btn-conic-wrap::after, .btn-glint, .nav-link::after, .bcard, .bcard::after, .bcard-glow, .mtoggle, .mtoggle-knob, .faq-panel, .faq-plus, .copy-btn, .to-top {
-      transition: none !important;
+
+    .js [data-reveal] {
+      opacity: 1;
+      transform: none;
+      transition: none;
     }
   }
 </style>
 </head>
 <body>
 
-<div class="bg-ribs" aria-hidden="true"></div>
-<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
-
-<header>
-  <div class="wrap nav">
-    <a class="brand" href="#">
-      <img src="logo.png" alt="Etsuko logo">
-      <span class="brand-word">Etsuko</span>
-      <span class="brand-ver">v1.0.11</span>
-    </a>
-    <nav class="nav-links" aria-label="Primary navigation">
-      <a class="nav-link" href="#architecture">Features</a>
-      <a class="nav-link" href="#specs">Specs</a>
-      <a class="nav-link" href="#updates">Updates</a>
-      <a class="nav-link" href="#download">Download</a>
-      <a class="nav-link" href="#faq">FAQ</a>
-      <a class="btn btn-glass btn-shimmer magnetic ripple-host btn-nav" href="https://discord.gg/q9Seq9rwgf" target="_blank" rel="noopener">
-        <span class="mag-label">Join Discord</span>
+  <!-- Top Navigation -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <img src="logo.png" alt="Etsuko mark">
+        <span>ETSUKO</span>
       </a>
-    </nav>
-  </div>
-</header>
 
-<main>
-  <!-- Split Hero: Value Prop Left + Compact 2-Toggle External Card Right -->
-  <section class="hero">
-    <div class="wrap hero-grid">
-      <div>
-        <div class="hero-badge rv" style="--d:0ms">
-          <i class="dot-live" aria-hidden="true"></i>
-          <span>OFFICIAL RELEASE &middot; v1.0.11</span>
-        </div>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#updates">Updates</a>
+        <a href="#download">Download</a>
+        <a href="#faq">FAQ</a>
+      </nav>
 
-        <h1 class="hero-title rv" style="--d:45ms">
-          <span class="t-bright">External precision.</span><br>
-          <span class="t-muted">Rebuilt from memory.</span>
-        </h1>
-
-        <p class="hero-lead rv" style="--d:90ms">
-          Etsuko pairs <strong>Silent Aim, DirectX 11 Visuals, and typed Fast Flags</strong> inside one standalone native C++ binary with instant sigscan offset recovery.
-        </p>
-
-        <div class="hero-actions rv" style="--d:135ms">
-          <div class="btn-conic-wrap magnetic">
-            <div class="btn-conic-clip">
-              <div class="btn-conic-ring" aria-hidden="true"></div>
-              <a class="btn btn-accent btn-shimmer ripple-host" href="setup/EtsukoSetup.exe" download>
-                <span class="mag-label">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                  Download EtsukoSetup.exe
-                </span>
-              </a>
-            </div>
-          </div>
-          <a class="btn btn-glass btn-shimmer magnetic ripple-host" href="#architecture">
-            <span class="mag-label">
-              Explore Features
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-            </span>
-          </a>
-        </div>
-
-        <div class="hero-specs rv" style="--d:180ms">
-          <span>3.5 MB Installer</span>
-          <span>/</span>
-          <span>Windows 10 &amp; 11</span>
-          <span>/</span>
-          <span>SHA256 Verified</span>
-        </div>
-      </div>
-
-      <!-- Compact 2-Toggle External Card Right Above the Fold -->
-      <div class="mock-stage rv" style="--d:90ms" id="preview">
-        <div class="mock-ambient is-hot" id="mockGlow" aria-hidden="true"></div>
-        <div class="mock-frame" id="mockFrame">
-          <div class="mock-frame-ring" aria-hidden="true"></div>
-          <div class="mock-shell">
-            <div class="mock-bar">
-              <div class="mock-bar-left">
-                <div class="mock-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-                <span class="mock-bar-title">ETSUKO EXTERNAL</span>
-              </div>
-              <button class="mock-sound-btn" id="soundToggleBtn" type="button" aria-pressed="true" aria-label="Toggle UI sound effects">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-                <span id="soundLabel">SFX ON</span>
-              </button>
-            </div>
-
-            <div class="mock-body">
-              <div class="mrow is-on" data-feat="esp" role="button" tabindex="0" aria-pressed="true">
-                <div class="mfeat">
-                  <div class="mfeat-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                  </div>
-                  <div class="mfeat-copy">
-                    <span class="mfeat-title">Player ESP</span>
-                    <span class="mfeat-sub">Boxes, skeleton, health &amp; tracers on DX11</span>
-                  </div>
-                </div>
-                <div class="mtoggle" aria-hidden="true"><span class="mtoggle-knob"></span></div>
-              </div>
-
-              <div class="mrow is-on" data-feat="aim" role="button" tabindex="0" aria-pressed="true">
-                <div class="mfeat">
-                  <div class="mfeat-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="22" y1="12" x2="17" y2="12"/><line x1="7" y1="12" x2="2" y2="12"/><line x1="12" y1="7" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="17"/></svg>
-                  </div>
-                  <div class="mfeat-copy">
-                    <span class="mfeat-title">Silent Aim</span>
-                    <span class="mfeat-sub">Basic / Raycast with X &amp; Y velocity prediction</span>
-                  </div>
-                </div>
-                <div class="mtoggle" aria-hidden="true"><span class="mtoggle-knob"></span></div>
-              </div>
-            </div>
-
-            <div class="mock-foot">
-              <div class="mstatus" id="mockStatus" aria-live="polite">
-                <span class="sdot" aria-hidden="true"></span>
-                <span id="mockStatusText">KEY VALID · HWID LOCKED · 2 / 2 MODULES LIVE</span>
-              </div>
-              <span style="color:var(--text-muted)">DX11</span>
-            </div>
-          </div>
-        </div>
+      <div class="nav-actions">
+        <a class="nav-discord" href="https://discord.gg/q9Seq9rwgf" target="_blank" rel="noopener">Discord</a>
+        <a class="nav-cta" href="setup/EtsukoSetup.exe" download>Download</a>
       </div>
     </div>
-  </section>
+  </header>
 
-  <!-- Continuous Technical Ticker Band -->
-  <div class="ticker-band" aria-label="Core modules overview">
-    <div class="ticker-track">
-      <div class="ticker-group">
-        <span class="ticker-item"><i></i>SILENT AIM (BASIC &amp; RAYCAST)</span>
-        <span class="ticker-item"><i></i>FAST FLAGS RVA ENGINE</span>
-        <span class="ticker-item"><i></i>DIRECTX 11 ESP OVERLAY</span>
-        <span class="ticker-item"><i></i>VISUALENGINE &amp; FAKEDATAMODEL SIGSCAN</span>
-        <span class="ticker-item"><i></i>MANUAL MAP &amp; PEB UNLINK</span>
-        <span class="ticker-item"><i></i>HWID-LOCKED LICENSE KEYS</span>
-        <span class="ticker-item"><i></i>RADIANT &amp; SNOWFALL THEMING</span>
-        <span class="ticker-item"><i></i>PERSISTENT HOOK REAPPLY</span>
-      </div>
-      <div class="ticker-group" aria-hidden="true">
-        <span class="ticker-item"><i></i>SILENT AIM (BASIC &amp; RAYCAST)</span>
-        <span class="ticker-item"><i></i>FAST FLAGS RVA ENGINE</span>
-        <span class="ticker-item"><i></i>DIRECTX 11 ESP OVERLAY</span>
-        <span class="ticker-item"><i></i>VISUALENGINE &amp; FAKEDATAMODEL SIGSCAN</span>
-        <span class="ticker-item"><i></i>MANUAL MAP &amp; PEB UNLINK</span>
-        <span class="ticker-item"><i></i>HWID-LOCKED LICENSE KEYS</span>
-        <span class="ticker-item"><i></i>RADIANT &amp; SNOWFALL THEMING</span>
-        <span class="ticker-item"><i></i>PERSISTENT HOOK REAPPLY</span>
-      </div>
-    </div>
-  </div>
+  <main id="top">
+    <!-- Hero Section with Monochrome Cursor Lantern + Tiny Starfield Parallax -->
+    <section class="hero" id="hero">
+      <h1 class="sr-only">Etsuko External for Windows</h1>
 
-  <!-- Chapter 01: Asymmetric Bento Architecture -->
-  <section class="chapter" id="architecture">
-    <div class="wrap">
-      <div class="chapter-head rv">
-        <span class="chapter-num">01 / FEATURES</span>
-        <h2 class="chapter-title">
-          <span class="t-bright">Engineered cleanly.</span><br>
-          <span class="t-muted">Zero wasted frames.</span>
-        </h2>
-        <p class="chapter-sub">
-          Every subsystem is written in native C++ with <strong>DirectX 11 hardware rendering, live ClientVersion safety checks</strong>, and persistent profile config.
-        </p>
+      <!-- Dual-stack parallax backdrop: dark resting shell + cursor-revealed tiny stars & slats -->
+      <div class="lantern-stage" aria-hidden="true">
+        <div class="lantern-stack lantern-stack--dark" id="stageDark"></div>
+        <div class="lantern-stack lantern-stack--lit" id="stageLit"></div>
+        <div class="lantern-glow" id="stageGlow"></div>
       </div>
 
-      <div class="bento-grid" id="bentoGrid">
-        <article class="bcard is-wide rv" style="--d:0ms">
-          <div class="bcard-glow" aria-hidden="true"></div>
-          <div class="bcard-inner">
-            <div class="bcard-head">
-              <div class="bcard-idx-wrap">
-                <span class="bcard-num">01</span>
-                <div class="bicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div>
-              </div>
-              <span class="bchip">.data RVA WRITES</span>
-            </div>
-            <h3>Typed Fast Flags Engine</h3>
-            <p>Resolves exact module base + RVA offsets per client build and writes typed Bool, Int, Float, and short String flags safely without fragile FFlagList walks.</p>
-          </div>
-          <div class="bento-terminal">
-            <div><span class="ok">[+]</span> ladder: disk cache -&gt; github raw -&gt; jsdelivr mirror</div>
-            <div><span class="kw">[gate]</span> ClientVersion == running hash before any write</div>
-          </div>
-        </article>
+      <div class="hero-scrim" aria-hidden="true"></div>
 
-        <article class="bcard is-narrow is-violet rv" style="--d:50ms">
-          <div class="bcard-glow" aria-hidden="true"></div>
-          <div class="bcard-inner">
-            <div class="bcard-head">
-              <div class="bcard-idx-wrap">
-                <span class="bcard-num">02</span>
-                <div class="bicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></div>
-              </div>
-              <span class="bchip">AUTO RECOVERY</span>
-            </div>
-            <h3>Offset Maintenance</h3>
-            <p>Automatically resolves VisualEngine and FakeDataModel pointers with RTTI validation and local baked offset fallback on patches.</p>
-          </div>
-          <div class="bento-pills">
-            <span class="bpill">VisualEngine</span>
-            <span class="bpill">FakeDataModel</span>
-            <span class="bpill">Sigscan</span>
-          </div>
-        </article>
-
-        <article class="bcard is-narrow rv" style="--d:100ms">
-          <div class="bcard-glow" aria-hidden="true"></div>
-          <div class="bcard-inner">
-            <div class="bcard-head">
-              <div class="bcard-idx-wrap">
-                <span class="bcard-num">03</span>
-                <div class="bicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="22" y1="12" x2="17" y2="12"/><line x1="7" y1="12" x2="2" y2="12"/><line x1="12" y1="7" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="17"/></svg></div>
-              </div>
-              <span class="bchip">BASIC &amp; RAYCAST</span>
-            </div>
-            <h3>Silent Aim &amp; Prediction</h3>
-            <p>Supports Hold and Toggle keybinds, configurable FOV radius up to 800px, mouse smoothing, distance cutoff, and separate X/Y velocity lead.</p>
-          </div>
-          <div class="bento-pills">
-            <span class="bpill">Hold / Toggle VK</span>
-            <span class="bpill">Predict X / Y</span>
-            <span class="bpill">Smoothing</span>
-          </div>
-        </article>
-
-        <article class="bcard is-wide rv" style="--d:150ms">
-          <div class="bcard-glow" aria-hidden="true"></div>
-          <div class="bcard-inner">
-            <div class="bcard-head">
-              <div class="bcard-idx-wrap">
-                <span class="bcard-num">04</span>
-                <div class="bicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
-              </div>
-              <span class="bchip">DIRECTX 11 IMGUI</span>
-            </div>
-            <h3>Full Hardware ESP Suite</h3>
-            <p>Draw Corner, Full, or Filled player boxes alongside bones, health bars, names, distances, cursor-centered FOV circles, tracers, and radar inside one render pass.</p>
-          </div>
-          <div class="bento-pills">
-            <span class="bpill">Corner / Full / Filled</span>
-            <span class="bpill">Skeleton Bones</span>
-            <span class="bpill">Health &amp; Name</span>
-            <span class="bpill">Mini Radar</span>
-            <span class="bpill">Per-Element Colors</span>
-          </div>
-        </article>
-
-        <article class="bcard rv" style="--d:200ms">
-          <div class="bcard-glow" aria-hidden="true"></div>
-          <div class="bcard-inner">
-            <div class="bcard-head">
-              <div class="bcard-idx-wrap">
-                <span class="bcard-num">05</span>
-                <div class="bicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></div>
-              </div>
-              <span class="bchip">HWID BOUND</span>
-            </div>
-            <h3>Single-Machine Auth &amp; Hardening</h3>
-            <p>Every key binds to one hardware profile with syscall transport, PEB unlinking, anti-debug checks, and automatic Mark-of-the-Web cleanup at startup.</p>
-          </div>
-        </article>
-
-        <article class="bcard rv" style="--d:250ms">
-          <div class="bcard-glow" aria-hidden="true"></div>
-          <div class="bcard-inner">
-            <div class="bcard-head">
-              <div class="bcard-idx-wrap">
-                <span class="bcard-num">06</span>
-                <div class="bicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/><path d="M14 9h3"/><path d="M14 15h3"/></svg></div>
-              </div>
-              <span class="bchip">PROFILES &amp; THEMES</span>
-            </div>
-            <h3>Persistent INI &amp; Custom Glass</h3>
-            <p>Saves aimbot, visuals, fast flag presets, custom wallpaper blur, Radiant rainbow accent cycling, Snow overlay, and 1000 ms Persistent Mode across relaunches.</p>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- Chapter 02: System Requirements (Technical Spec Rows) -->
-  <section class="chapter" id="specs">
-    <div class="wrap">
-      <div class="chapter-head rv">
-        <span class="chapter-num">02 / TECHNICAL</span>
-        <h2 class="chapter-title">
-          <span class="t-bright">System Requirements</span>
-        </h2>
-        <p class="chapter-sub">Lightweight standalone setup built for modern 64-bit Windows configurations.</p>
-      </div>
-
-      <div class="specs-table rv" style="--d:60ms">
-        <div class="spec-row"><span class="spec-key">Operating System</span><span class="spec-val">Windows 10 / 11 (64-bit)</span></div>
-        <div class="spec-row"><span class="spec-key">Architecture &amp; Engine</span><span class="spec-val">User-mode Native C++ (NtWriteVirtualMemory + Manual Map)</span></div>
-        <div class="spec-row"><span class="spec-key">Graphics Overlay</span><span class="spec-val">DirectX 11 Hardware ImGui Render Pass</span></div>
-        <div class="spec-row"><span class="spec-key">Fast Flags Storage</span><span class="spec-val">Per-Version Disk Cache &amp; Direct .data RVA Resolution</span></div>
-        <div class="spec-row"><span class="spec-key">Installer Package</span><span class="spec-val">3.5 MB Standalone Setup (SHA256 Verified)</span></div>
-        <div class="spec-row"><span class="spec-key">Key Binding</span><span class="spec-val">HWID-Locked Hardware Fingerprint per License</span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Chapter 03: Changelog / What's New -->
-  <section class="chapter" id="updates">
-    <div class="wrap">
-      <div class="chapter-head rv">
-        <span class="chapter-num">03 / CHANGELOG</span>
-        <h2 class="chapter-title">
-          <span class="t-bright">What's New</span>
-        </h2>
-        <p class="chapter-sub">Recent client builds, fast-flag improvements, and stability fixes shipped in Etsuko External.</p>
-      </div>
-
-      <div class="updates-list rv" style="--d:60ms">
-        <div class="update-row">
-          <span class="update-ver">v1.0.11</span>
-          <div class="update-body">
-            <h3>ClientVersion-Gated Fast Flags &amp; Appearance Themes</h3>
-            <p>Added direct typed RVA writes inside the .data arena verified against running ClientVersion, curated presets (<code>DFIntTaskSchedulerTargetFps</code>, <code>FFlagDebugGraphicsPreferD3D11</code>, <code>FIntFRMMinGrassDistance</code>), JSON/Base64 import/export, 7 accent swatches, <code>Radiant</code> accent cycling, and <code>Snow</code> overlay.</p>
-            <span class="update-date">LATEST RELEASE</span>
-          </div>
-        </div>
-
-        <div class="update-row">
-          <span class="update-ver">v1.0.8</span>
-          <div class="update-body">
-            <h3>Velocity Prediction &amp; Persistent Mode</h3>
-            <p>Added <code>Raycast</code> fire-gated silent aim alongside separate horizontal/vertical (<code>Predict X</code> / <code>Predict Y</code>) target lead sliders, persistent settings INI auto-save, and <code>1000 ms</code> automated hook re-assertion.</p>
-            <span class="update-date">STABILITY &amp; ENGINE</span>
-          </div>
-        </div>
-
-        <div class="update-row">
-          <span class="update-ver">v1.0.7</span>
-          <div class="update-body">
-            <h3>Full DX11 Visuals &amp; Offset Auto-Recovery</h3>
-            <p>Shipped Corner / Full / Filled bounding boxes, skeleton overlay, health bars, cursor-centered FOV rings, radar detection, and automatic <code>VisualEngine</code> + <code>FakeDataModel</code> sigscan recovery on updates.</p>
-            <span class="update-date">CORE ARCHITECTURE</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Chapter 04: Download & SHA256 Verification -->
-  <section class="chapter" id="download">
-    <div class="wrap">
-      <div class="chapter-head rv">
-        <span class="chapter-num">04 / RELEASE v1.0.11</span>
-        <h2 class="chapter-title">
-          <span class="t-bright">Grab the installer.</span><br>
-          <span class="t-muted">Verify before launch.</span>
-        </h2>
-        <p class="chapter-sub">
-          Standalone Windows installer with built-in updater, disk-cached settings, and signed SHA256 digest verification.
-        </p>
-      </div>
-
-      <div class="dl-grid">
-        <div class="dl-featured-wrap rv" style="--d:0ms">
-          <div class="dl-featured-ring" aria-hidden="true"></div>
-          <div class="dl-panel">
-            <div>
-              <h3 style="font:600 20px/1.2 var(--display);margin-bottom:8px">EtsukoSetup.exe</h3>
-              <p style="font-size:14px;color:var(--text-2);margin-bottom:22px">Direct standalone setup package for 64-bit Windows.</p>
-              <div class="dl-specs">
-                <div class="spec-tile"><div class="spec-k">Build Version</div><div class="spec-v">v1.0.11</div></div>
-                <div class="spec-tile"><div class="spec-k">Installer Size</div><div class="spec-v">3.5 MB</div></div>
-                <div class="spec-tile"><div class="spec-k">Target OS</div><div class="spec-v">Windows 10 / 11</div></div>
-                <div class="spec-tile"><div class="spec-k">Checksum State</div><div class="spec-v is-ok">SHA256 Verified</div></div>
-              </div>
-            </div>
-
-            <div class="btn-conic-wrap magnetic" style="width:100%">
-              <div class="btn-conic-clip">
-                <div class="btn-conic-ring" aria-hidden="true"></div>
-                <a class="btn btn-accent btn-shimmer ripple-host" style="width:100%" href="setup/EtsukoSetup.exe" download>
-                  <span class="mag-label">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                    Download EtsukoSetup.exe
-                  </span>
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="dl-panel-plain rv" style="--d:60ms">
-          <div>
-            <h3 style="font:600 20px/1.2 var(--display);margin-bottom:8px">SHA256 Digest</h3>
-            <p style="font-size:14px;color:var(--text-2);margin-bottom:20px">Compare your downloaded binary digest against the official release hash below.</p>
-            <div class="hash-row">
-              <code class="hash-code" id="sha">5fcc920dfad1d1a3c3f1eea74746183ed4eba7a59941ec5bb64889d9693e071b</code>
-              <button class="copy-btn magnetic ripple-host" id="copyhash" type="button" aria-label="Copy SHA256 hash">
-                <span class="mag-label">
-                  <span class="copy-ico-wrap" aria-hidden="true">
-                    <svg class="copy-ico-clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                    <svg class="copy-ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                  </span>
-                  <span id="copyLabel">Copy</span>
-                </span>
-              </button>
-              <span class="sr-only" id="copyLive" aria-live="polite"></span>
-            </div>
+      <div class="container hero-grid">
+        <!-- Left: Strict Monochrome Typography -->
+        <div class="hero-copy">
+          <div class="release-chip">
+            <span class="release-dot"></span>
+            <span>Official Release · v1.0.11</span>
           </div>
 
-          <div class="certutil-box">
-            <div>
-              <div style="margin-bottom:4px">Verify in Command Prompt or PowerShell:</div>
-              <code id="certCmd">certutil -hashfile EtsukoSetup.exe SHA256</code>
-            </div>
-            <button class="copy-btn magnetic ripple-host" id="copyCert" type="button" style="min-width:74px;min-height:32px;font-size:11px" aria-label="Copy verify command">
-              <span class="mag-label" id="copyCertLabel">Copy cmd</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Chapter 05: FAQ Accordion -->
-  <section class="chapter" id="faq">
-    <div class="wrap">
-      <div class="chapter-head rv">
-        <span class="chapter-num">05 / QUESTIONS</span>
-        <h2 class="chapter-title">
-          <span class="t-bright">Your questions, answered.</span>
-        </h2>
-      </div>
-
-      <div class="faq-wrap rv" style="--d:50ms">
-        <div class="faq-item is-open">
-          <button class="faq-btn" type="button" aria-expanded="true">
-            How do Fast Flags avoid writing stale memory?
-            <span class="faq-plus" aria-hidden="true">+</span>
-          </button>
-          <div class="faq-panel">
-            <div class="faq-panel-inner">
-              <div class="faq-answer">Etsuko checks the active ClientVersion hash against the fetched RVA dump header before resolving any global address inside the .data arena. If the versions differ, writes are blocked cleanly instead of mutating unrelated memory.</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <button class="faq-btn" type="button" aria-expanded="false">
-            What happens when a game patch rotates offsets?
-            <span class="faq-plus" aria-hidden="true">+</span>
-          </button>
-          <div class="faq-panel">
-            <div class="faq-panel-inner">
-              <div class="faq-answer">Built-in Offset Maintenance scans loaded modules with VisualEngine and FakeDataModel signatures and verifies structures via RTTI, pulling updated feeds or baked current-build offsets without waiting for a full manual reinstall.</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <button class="faq-btn" type="button" aria-expanded="false">
-            How does HWID key locking work if I upgrade parts?
-            <span class="faq-plus" aria-hidden="true">+</span>
-          </button>
-          <div class="faq-panel">
-            <div class="faq-panel-inner">
-              <div class="faq-answer">Each key binds strictly to one machine hardware profile so shared dupes never pass validation. If you rebuild or swap hardware, open a ticket in Discord for a fast staff HWID reset.</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <button class="faq-btn" type="button" aria-expanded="false">
-            Do profiles, themes, and custom Fast Flags save between launches?
-            <span class="faq-plus" aria-hidden="true">+</span>
-          </button>
-          <div class="faq-panel">
-            <div class="faq-panel-inner">
-              <div class="faq-answer">Yes. Aimbot, Visuals, Misc camera FOV, Appearance swatches, wallpapers, Radiant/Snow effects, and custom Fast Flag entries persist automatically to disk and support import/export JSON &amp; Base64 presets.</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Discord Banner -->
-  <section class="chapter" id="discord" style="border-bottom:0;padding-top:64px">
-    <div class="wrap">
-      <div class="discord-banner rv">
-        <div style="max-width:52ch">
-          <h2 class="chapter-title" style="font-size:clamp(1.7rem,3vw,2.35rem);margin-bottom:10px">
-            <span class="t-bright">Keys, changelogs, and support.</span><br>
-            <span class="t-muted">All inside the server.</span>
+          <h2 class="hero-title">
+            ETSUKO
+            <span>EXTERNAL</span>
           </h2>
-          <p class="chapter-sub" style="max-width:48ch">Join the community Discord for license access, build feed updates, HWID resets, and direct setup help.</p>
-        </div>
-        <div class="btn-conic-wrap magnetic">
-          <div class="btn-conic-clip">
-            <div class="btn-conic-ring" aria-hidden="true"></div>
-            <a class="btn btn-accent btn-shimmer ripple-host" href="https://discord.gg/q9Seq9rwgf" target="_blank" rel="noopener">
-              <span class="mag-label">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                Join Discord Server
-              </span>
+          <p class="hero-kicker">Precision Windows Runtime</p>
+          <p class="hero-desc">
+            Standalone Windows external utility pairing direct DX11 overlay rendering, velocity-predicted Silent Aim, and ClientVersion-gated RVA Fast Flags with automated offset recovery.
+          </p>
+
+          <div class="hero-cta-row">
+            <a class="btn-primary" href="setup/EtsukoSetup.exe" download>
+              <span>Download Free</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+              </svg>
             </a>
+            <a class="btn-secondary" href="#architecture">How It Works</a>
+          </div>
+
+          <div class="hero-meta">
+            <span class="hero-meta-item"><strong>3.5 MB</strong> binary</span>
+            <span class="hero-meta-item"><strong>Windows 10 / 11</strong> x64</span>
+            <span class="hero-meta-item"><strong>DX11</strong> overlay</span>
+          </div>
+
+          <div class="lantern-hint">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+            </svg>
+            <span>Move pointer to sweep monochrome lantern &amp; starfield</span>
+          </div>
+        </div>
+
+        <!-- Right: Interactive Etsuko External Desktop Client Preview (Lunar B&W Layout) -->
+        <div class="client-shell" id="clientPreview" aria-label="Interactive Etsuko client preview">
+          <div class="client-titlebar">
+            <div class="win-dots" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <div class="client-caption">
+              <img src="logo.png" alt="" aria-hidden="true">
+              <span>ETSUKO EXTERNAL v1.0.11</span>
+            </div>
+            <div class="client-win-controls">
+              <button type="button" class="sfx-icon-btn" id="sfxBtn" aria-pressed="true" aria-label="Toggle UI click sound" title="Toggle UI click sound">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                </svg>
+              </button>
+              <span class="win-glyphs" aria-hidden="true"><span>—</span><span>□</span><span>×</span></span>
+            </div>
+          </div>
+
+          <div class="client-tabs" role="tablist" aria-label="Client views">
+            <button type="button" class="client-tab" role="tab" aria-selected="true" data-tab="dashboard">Dashboard</button>
+            <button type="button" class="client-tab" role="tab" aria-selected="false" data-tab="aim">Silent Aim</button>
+            <button type="button" class="client-tab" role="tab" aria-selected="false" data-tab="flags">Fast Flags</button>
+            <button type="button" class="client-tab" role="tab" aria-selected="false" data-tab="config">Config</button>
+          </div>
+
+          <div class="client-body">
+            <!-- Tab 1: Dashboard -->
+            <div class="tab-panel active" data-panel="dashboard">
+              <div class="ui-group">
+                <div class="ui-group-head">
+                  <span>Visuals &amp; Targeting</span>
+                  <span>DX11</span>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">Player ESP</span>
+                  <button type="button" class="switch mod-switch" role="switch" aria-checked="true" aria-label="Toggle Player ESP"></button>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">Silent Aim Master</span>
+                  <button type="button" class="switch mod-switch" role="switch" aria-checked="true" aria-label="Toggle Silent Aim Master"></button>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">Team Check</span>
+                  <button type="button" class="switch mod-switch" role="switch" aria-checked="false" aria-label="Toggle Team Check"></button>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">Activation Bind</span>
+                  <button type="button" class="ui-pill bind-cycle" id="bindCycle">RMB</button>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">Target Bone</span>
+                  <button type="button" class="ui-pill bone-cycle" id="boneCycle">HEAD</button>
+                </div>
+              </div>
+
+              <div class="ui-group">
+                <div class="ui-group-head">
+                  <span>Runtime &amp; Flags</span>
+                  <span>EXTERNAL</span>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">Fast Flags RVA</span>
+                  <button type="button" class="switch mod-switch" role="switch" aria-checked="true" aria-label="Toggle Fast Flags RVA"></button>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">Auto Sigscan Recovery</span>
+                  <button type="button" class="switch mod-switch" role="switch" aria-checked="true" aria-label="Toggle Auto Sigscan Recovery"></button>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">Persistent Reapply</span>
+                  <button type="button" class="ui-pill reapply-cycle" id="reapplyCycle">1000 MS</button>
+                </div>
+                <div class="slider-wrap">
+                  <div class="slider-head">
+                    <span>FOV Radius</span>
+                    <span class="slider-val" id="fovVal">250</span>
+                  </div>
+                  <input type="range" class="range-input" id="fovSlider" min="60" max="420" value="250" aria-label="FOV Radius">
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 2: Silent Aim -->
+            <div class="tab-panel" data-panel="aim">
+              <div class="ui-group">
+                <div class="ui-group-head">
+                  <span>Aimbot Parameters</span>
+                  <span>RAYCAST</span>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">Silent Aim Master</span>
+                  <button type="button" class="switch mod-switch" role="switch" aria-checked="true" aria-label="Toggle Silent Aim"></button>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">Raycast Visibility</span>
+                  <button type="button" class="switch mod-switch" role="switch" aria-checked="true" aria-label="Toggle Raycast Visibility"></button>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">Team Check</span>
+                  <button type="button" class="switch mod-switch" role="switch" aria-checked="true" aria-label="Toggle Team Check"></button>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">Target Bone</span>
+                  <button type="button" class="ui-pill bone-cycle">HEAD</button>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">Activation Bind</span>
+                  <button type="button" class="ui-pill bind-cycle">RMB</button>
+                </div>
+              </div>
+
+              <div class="ui-group">
+                <div class="ui-group-head">
+                  <span>Prediction &amp; Smoothing</span>
+                  <span>X / Y LEAD</span>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">Velocity Prediction</span>
+                  <button type="button" class="switch mod-switch" role="switch" aria-checked="true" aria-label="Toggle Velocity Prediction"></button>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">Draw FOV Circle</span>
+                  <button type="button" class="switch mod-switch" role="switch" aria-checked="false" aria-label="Toggle FOV Circle"></button>
+                </div>
+                <div class="slider-wrap">
+                  <div class="slider-head">
+                    <span>Predict Lead (ms)</span>
+                    <span class="slider-val" id="leadVal">60</span>
+                  </div>
+                  <input type="range" class="range-input" id="leadSlider" min="0" max="150" value="60" aria-label="Predict Lead">
+                </div>
+                <div class="slider-wrap">
+                  <div class="slider-head">
+                    <span>Smoothing</span>
+                    <span class="slider-val" id="smoothVal">4.0</span>
+                  </div>
+                  <input type="range" class="range-input" id="smoothSlider" min="10" max="100" value="40" aria-label="Smoothing">
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 3: Fast Flags -->
+            <div class="tab-panel" data-panel="flags">
+              <div class="ui-group">
+                <div class="ui-group-head">
+                  <span>ClientVersion RVA Gate</span>
+                  <span>.DATA</span>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">DFIntTaskSchedulerTargetFps</span>
+                  <button type="button" class="switch mod-switch" role="switch" aria-checked="true" aria-label="Toggle Target FPS Flag"></button>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">FFlagDebugGraphicsPreferD3D11</span>
+                  <button type="button" class="switch mod-switch" role="switch" aria-checked="true" aria-label="Toggle Direct3D 11 Flag"></button>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">FIntFRMMinGrassDistance</span>
+                  <button type="button" class="switch mod-switch" role="switch" aria-checked="false" aria-label="Toggle Grass Distance Flag"></button>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">DFIntCSGLevelOfDetailSwitching</span>
+                  <button type="button" class="switch mod-switch" role="switch" aria-checked="false" aria-label="Toggle LOD Flag"></button>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">Persistent Reapply</span>
+                  <button type="button" class="ui-pill reapply-cycle">1000 MS</button>
+                </div>
+              </div>
+
+              <div class="ui-group">
+                <div class="ui-group-head">
+                  <span>Signature Recovery</span>
+                  <span>SIGSCAN</span>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">Auto Sigscan Recovery</span>
+                  <button type="button" class="switch mod-switch" role="switch" aria-checked="true" aria-label="Toggle Auto Sigscan"></button>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">VisualEngine</span>
+                  <span class="ui-pill ui-pill--static" id="veReadout">0x7FF6..A10</span>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">FakeDataModel</span>
+                  <span class="ui-pill ui-pill--static" id="fdmReadout">RESOLVED</span>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">Refresh Offsets</span>
+                  <button type="button" class="ui-pill ui-pill--action" id="scanBtn">RESCAN</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 4: Config -->
+            <div class="tab-panel" data-panel="config">
+              <div class="ui-group">
+                <div class="ui-group-head">
+                  <span>Session &amp; Profile</span>
+                  <span>HWID</span>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">Auto-Apply Saved Profile</span>
+                  <button type="button" class="switch mod-switch" role="switch" aria-checked="true" aria-label="Toggle Auto Apply"></button>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">DX11 Overlay Sync</span>
+                  <button type="button" class="switch mod-switch" role="switch" aria-checked="true" aria-label="Toggle DX11 Overlay Sync"></button>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">UI Click Feedback</span>
+                  <button type="button" class="switch" id="sfxSwitch" role="switch" aria-checked="true" aria-label="Toggle UI Click Feedback"></button>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">Profile Preset</span>
+                  <button type="button" class="ui-pill" id="profileCycle">DEFAULT</button>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">Session Key</span>
+                  <span class="ui-pill ui-pill--static">HWID LOCKED</span>
+                </div>
+              </div>
+
+              <div class="ui-group">
+                <div class="ui-group-head">
+                  <span>Build Manifest</span>
+                  <span>V1.0.11</span>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">Memory API</span>
+                  <span class="ui-pill ui-pill--static">NtWriteVirtualMemory</span>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">Allocation Mode</span>
+                  <span class="ui-pill ui-pill--static">MANUAL MAP</span>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">Version Gate</span>
+                  <span class="ui-pill ui-pill--static">ClientVersion</span>
+                </div>
+                <div class="ui-row">
+                  <span class="ui-row-title">Binary Footprint</span>
+                  <span class="ui-pill ui-pill--static">3.5 MB</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="client-footer">
+            <span class="client-status">
+              <span class="status-dot"></span>
+              <span id="liveSummary">KEY VALID · HWID LOCKED · 11 ACTIVE</span>
+            </span>
+            <span>DX11 · MANUAL MAP</span>
           </div>
         </div>
       </div>
-    </div>
-  </section>
-</main>
+    </section>
 
-<footer style="border-top:1px solid var(--border)">
-  <div class="wrap foot">
-    <div>
-      <a class="brand" href="#" style="min-height:auto;margin-bottom:6px">
-        <img src="logo.png" alt="" style="width:24px;height:24px">
-        <span class="brand-word" style="font-size:14.5px">Etsuko</span>
-      </a>
-      <p style="font-size:12.5px;color:var(--text-muted)">Not affiliated with Roblox Corporation. Use at your own discretion.</p>
-    </div>
-    <div class="foot-links">
-      <a href="#architecture">Features</a>
-      <a href="#specs">Specs</a>
-      <a href="#updates">Updates</a>
-      <a href="#download">Download</a>
-      <a href="#faq">FAQ</a>
-      <a href="https://discord.gg/q9Seq9rwgf" target="_blank" rel="noopener">Discord</a>
-    </div>
-  </div>
-</footer>
+    <!-- Lower Sections Stage with Scroll-Scrubbed Video Background (#features through #faq) -->
+    <div class="lower-stage" id="lowerStage">
+      <div class="lower-scrub" id="lowerScrub" aria-hidden="true">
+        <video class="lower-scrub__video" id="scrubVideo" muted playsinline preload="auto">
+          <source src="assets/scroll-bg.webm" type="video/webm">
+          <source src="assets/scroll-bg.mp4" type="video/mp4">
+        </video>
+        <canvas class="lower-scrub__canvas" id="scrubCanvas"></canvas>
+        <div class="lower-scrub__scrim"></div>
+      </div>
 
-<button class="to-top" id="toTopBtn" type="button" aria-label="Scroll back to top">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
-</button>
+      <!-- Features Section -->
+      <section class="section" id="features">
+        <div class="container">
+          <div class="section-head" data-reveal>
+            <div class="section-tag">Core Capabilities</div>
+            <h2 class="section-title">Built around external memory discipline</h2>
+            <p class="section-lead">Every subsystem operates cleanly from user-mode external memory without injecting scripting VMs or cluttering your screen.</p>
+          </div>
 
-<div id="toast" aria-live="polite" aria-atomic="true"></div>
+          <div class="feature-grid">
+            <article class="feature-card" data-reveal>
+              <div>
+                <div class="feature-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </div>
+                <h3>External DX11 ESP</h3>
+                <p>Frame-synced player bounding boxes, skeleton bone lines, health indicators, and directional tracers rendered directly over DX11.</p>
+              </div>
+              <div class="feature-spec">
+                <span>Overlay Pipeline</span>
+                <span>DX11</span>
+              </div>
+            </article>
+
+            <article class="feature-card" data-reveal>
+              <div>
+                <div class="feature-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>
+                </div>
+                <h3>Velocity Silent Aim</h3>
+                <p>Supports Basic and Raycast targeting with tunable X &amp; Y velocity prediction, adjustable smoothing, bone selection, and FOV boundaries.</p>
+              </div>
+              <div class="feature-spec">
+                <span>Targeting</span>
+                <span>X / Y Lead</span>
+              </div>
+            </article>
+
+            <article class="feature-card" data-reveal>
+              <div>
+                <div class="feature-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                </div>
+                <h3>ClientVersion Fast Flags</h3>
+                <p>Writes verified flags directly into <code>.data</code> RVA offsets gated strictly against the detected client build to prevent mismatched writes.</p>
+              </div>
+              <div class="feature-spec">
+                <span>Memory Region</span>
+                <span>.data RVA</span>
+              </div>
+            </article>
+
+            <article class="feature-card" data-reveal>
+              <div>
+                <div class="feature-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                </div>
+                <h3>Auto Offset Sigscan</h3>
+                <p>Automated signature scanning recovers shuffled <code>VisualEngine</code> and <code>FakeDataModel</code> addresses right after client patches land.</p>
+              </div>
+              <div class="feature-spec">
+                <span>Recovery</span>
+                <span>On-Demand</span>
+              </div>
+            </article>
+
+            <article class="feature-card" data-reveal>
+              <div>
+                <div class="feature-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </div>
+                <h3>HWID Key &amp; Profiles</h3>
+                <p>Hardware-bound license verification paired with local profile saving, theme presets, persistent reapply timers, and instant toggle keys.</p>
+              </div>
+              <div class="feature-spec">
+                <span>Persistence</span>
+                <span>Local JSON</span>
+              </div>
+            </article>
+
+            <article class="feature-card" data-reveal>
+              <div>
+                <div class="feature-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                </div>
+                <h3>Compact Binary Footprint</h3>
+                <p>Ships as a single 3.5 MB Windows installer without external runtime bloat, keeping CPU overhead minimal during long sessions.</p>
+              </div>
+              <div class="feature-spec">
+                <span>Installer</span>
+                <span>3.5 MB x64</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Architecture Section -->
+      <section class="section section--alt" id="architecture">
+        <div class="container">
+          <div class="section-head" data-reveal>
+            <div class="section-tag">Execution Flow</div>
+            <h2 class="section-title">How Etsuko attaches and stays synced</h2>
+            <p class="section-lead">Three deterministic stages resolve current memory chains, bind your hardware session, and keep external rendering smooth.</p>
+          </div>
+
+          <div class="pipeline">
+            <div class="pipe-step" data-reveal>
+              <div class="pipe-num">01 / SESSION &amp; VERSION GATE</div>
+              <h3>Verify HWID &amp; Client Build</h3>
+              <p>Validates hardware license state and checks the active <code>ClientVersion</code> string before touching any memory offsets.</p>
+              <div class="pipe-code">gate.check(clientVersion) -&gt; rva_table_ok</div>
+            </div>
+
+            <div class="pipe-step" data-reveal>
+              <div class="pipe-num">02 / SIGNATURE RECOVERY</div>
+              <h3>Resolve VisualEngine Chain</h3>
+              <p>Scans loaded module memory for <code>VisualEngine</code> and <code>FakeDataModel</code> candidates, refreshing broken pointers in one click.</p>
+              <div class="pipe-code">sigscan.resolve("VisualEngine") -&gt; ptr</div>
+            </div>
+
+            <div class="pipe-step" data-reveal>
+              <div class="pipe-num">03 / EXTERNAL RENDER LOOP</div>
+              <h3>DX11 Draw &amp; Safe RVA Writes</h3>
+              <p>Drives external ESP overlays and optional <code>NtWriteVirtualMemory</code> Fast Flag overrides on an isolated cadence.</p>
+              <div class="pipe-code">dx11.present(overlay) + reapply(1000ms)</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Changelog Section -->
+      <section class="section" id="updates">
+        <div class="container">
+          <div class="section-head" data-reveal>
+            <div class="section-tag">Release History</div>
+            <h2 class="section-title">Latest version and changelog</h2>
+            <p class="section-lead">Tracked updates shipped to the public Windows release channel.</p>
+          </div>
+
+          <div class="changelog-list" data-reveal>
+            <article class="changelog-item">
+              <div class="cl-ver">
+                <div class="cl-tag">
+                  <span>v1.0.11</span>
+                  <span class="cl-badge">Latest</span>
+                </div>
+                <span class="cl-date">Current Installer</span>
+              </div>
+              <ul class="cl-notes">
+                <li>Updated <code>VisualEngine</code> and <code>FakeDataModel</code> signatures for latest client offset layout.</li>
+                <li>Refined ClientVersion-gated Fast Flag <code>.data</code> RVA writer stability and persistent reapply interval.</li>
+                <li>Polished DX11 UI spacing, monochrome controls, and silent-aim FOV smoothing response.</li>
+              </ul>
+            </article>
+
+            <article class="changelog-item">
+              <div class="cl-ver">
+                <div class="cl-tag"><span>v1.0.8</span></div>
+                <span class="cl-date">Previous Build</span>
+              </div>
+              <ul class="cl-notes">
+                <li>Added on-demand Refresh Offsets button inside Silent Aim maintenance panel.</li>
+                <li>Improved X &amp; Y velocity prediction lead accuracy at variable target distances.</li>
+              </ul>
+            </article>
+
+            <article class="changelog-item">
+              <div class="cl-ver">
+                <div class="cl-tag"><span>v1.0.7</span></div>
+                <span class="cl-date">Baseline Release</span>
+              </div>
+              <ul class="cl-notes">
+                <li>Initial release of custom glass UI profiles, HWID-locked key system, and DX11 Player ESP.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Download & Disclaimer Section -->
+      <section class="section section--alt" id="download">
+        <div class="container">
+          <div class="section-head" data-reveal>
+            <div class="section-tag">Distribution</div>
+            <h2 class="section-title">Download Etsuko External</h2>
+            <p class="section-lead">Verify file metadata and review usage notes before launching on Windows.</p>
+          </div>
+
+          <div class="download-grid">
+            <div class="dl-card" data-reveal>
+              <div>
+                <div class="dl-specs" style="margin-bottom: 18px;">
+                  <div class="dl-spec">
+                    <div class="dl-spec-k">Package</div>
+                    <div class="dl-spec-v">EtsukoSetup.exe</div>
+                  </div>
+                  <div class="dl-spec">
+                    <div class="dl-spec-k">Version</div>
+                    <div class="dl-spec-v">v1.0.11</div>
+                  </div>
+                  <div class="dl-spec">
+                    <div class="dl-spec-k">File Size</div>
+                    <div class="dl-spec-v">3.5 MB</div>
+                  </div>
+                  <div class="dl-spec">
+                    <div class="dl-spec-k">Target OS</div>
+                    <div class="dl-spec-v">Windows 10 / 11 (x64)</div>
+                  </div>
+                </div>
+
+                <div class="hash-box" style="margin-bottom: 20px;">
+                  <span class="hash-val" id="shaText" title="SHA-256 Checksum">SHA256: 5fcc920dfad1d1a3c3f1eea74746183ed4eba7a59941ec5bb64889d9693e071b</span>
+                  <button type="button" class="copy-btn" id="copyHashBtn">Copy SHA256</button>
+                </div>
+              </div>
+
+              <div class="hero-cta-row" style="margin-bottom: 0;">
+                <a class="btn-primary" href="setup/EtsukoSetup.exe" download>
+                  <span>Download Etsuko v1.0.11</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                  </svg>
+                </a>
+                <a class="btn-secondary" href="https://discord.gg/q9Seq9rwgf" target="_blank" rel="noopener">Support Discord</a>
+              </div>
+            </div>
+
+            <div class="info-card" data-reveal>
+              <ul class="req-list">
+                <li><span>Graphics API</span><strong>DirectX 11 (Windowed / Borderless)</strong></li>
+                <li><span>Runtime</span><strong>Visual C++ Redistributable x64</strong></li>
+                <li><span>Architecture</span><strong>Windows 10 21H2+ or Windows 11</strong></li>
+                <li><span>License Model</span><strong>HWID-Locked Session Key</strong></li>
+              </ul>
+
+              <div class="disclaimer-box">
+                <div class="disclaimer-title">Software Safety &amp; Usage Notice</div>
+                <p>
+                  Etsuko External is distributed as an external memory-reading and overlay utility for private experimentation. It carries no third-party antivirus certification; heuristic scanners may flag external process handles (<code>NtWriteVirtualMemory</code>). Only download directly from this official repository and assume full responsibility for compliance with platform terms of service.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ Section -->
+      <section class="section" id="faq">
+        <div class="container">
+          <div class="section-head" data-reveal>
+            <div class="section-tag">Support &amp; FAQ</div>
+            <h2 class="section-title">Common setup questions</h2>
+          </div>
+
+          <div class="faq-list" data-reveal>
+            <div class="faq-item" data-open="true">
+              <button type="button" class="faq-trigger" aria-expanded="true">
+                <span>What do I do after a game update breaks offsets?</span>
+                <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="faq-content">
+                <div class="faq-inner">
+                  <p>Open the Fast Flags panel inside Etsuko External and click Rescan. The built-in sigscan inspects the active process for VisualEngine and FakeDataModel pointers without needing to wait for an installer patch in most minor updates.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item" data-open="false">
+              <button type="button" class="faq-trigger" aria-expanded="false">
+                <span>Why does Windows Defender flag external utilities?</span>
+                <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="faq-content">
+                <div class="faq-inner">
+                  <p>Unsigned binaries that call external process memory APIs commonly trigger heuristic warnings. Always compare the SHA-256 hash shown above against your downloaded installer before running or whitelisting.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item" data-open="false">
+              <button type="button" class="faq-trigger" aria-expanded="false">
+                <span>Which display mode is required for the DX11 overlay?</span>
+                <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="faq-content">
+                <div class="faq-inner">
+                  <p>Run the target game in Windowed or Borderless Fullscreen mode so the transparent DirectX 11 overlay layer stays synchronized cleanly without exclusive-fullscreen flickering.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item" data-open="false">
+              <button type="button" class="faq-trigger" aria-expanded="false">
+                <span>Where can I get key resets or live support?</span>
+                <svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="faq-content">
+                <div class="faq-inner">
+                  <p>Join the official Etsuko Discord server for release announcements, HWID reset requests, and configuration help.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <span>ETSUKO EXTERNAL · v1.0.11</span>
+        <p style="font-size:12px;color:var(--text-muted);margin-top:4px">Not affiliated with Roblox Corporation. Use at your own discretion.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#features">Features</a>
+        <a href="#updates">Changelog</a>
+        <a href="#download">Download</a>
+        <a href="https://discord.gg/q9Seq9rwgf" target="_blank" rel="noopener">Discord</a>
+      </div>
+    </div>
+  </footer>
 
 <script>
-(function () {
+(() => {
   'use strict';
 
-  var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var soundEnabled = true;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  /* ---------- Tactile Web Audio SFX (unlocked on gesture, gentle volume) ---------- */
-  var audioCtx = null;
-  function getAudioCtx() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    return audioCtx;
-  }
-  function unlockAudio() {
-    try {
-      var ctx = getAudioCtx();
-      if (ctx.state === 'suspended') ctx.resume().catch(function () {});
-    } catch (e) {}
-  }
-  document.addEventListener('pointerdown', unlockAudio, { passive: true });
-  document.addEventListener('keydown', unlockAudio, { passive: true });
+  /* ── 1. Monochrome Cursor Lantern + Tiny Starfield Parallax ───────────────── */
+  function buildBackdropSVG(litMode) {
+    const skyMid = litMode ? '#16161B' : '#09090C';
+    const ribDark = litMode ? '#141418' : '#0B0B0D';
+    const ribShadow = litMode ? '#09090B' : '#050507';
+    const ribLitEdge = litMode ? 'rgba(255, 255, 255, 0.09)' : 'rgba(255, 255, 255, 0.025)';
 
-  function scheduleChime(ctx, freqs, dur, vol) {
-    var now = ctx.currentTime;
-    var peak = vol || 0.11;
-    var length = dur || 0.09;
-    freqs.forEach(function (f, i) {
-      var t0 = now + i * 0.036;
-      var osc = ctx.createOscillator();
-      var gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(f, t0);
-      gain.gain.setValueAtTime(0.0001, t0);
-      gain.gain.exponentialRampToValueAtTime(peak, t0 + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + length);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(t0);
-      osc.stop(t0 + length + 0.01);
-    });
-  }
+    // Layer 1 (Back, data-k="-0.28"): Deep monochrome sky + distant little stars
+    let farStars = '';
+    for (let i = 0; i < 145; i++) {
+      const sx = ((i * 197 + 43) % 1920);
+      const sy = ((i * 131 + 29) % 920);
+      const sr = (i % 5 === 0) ? 1.35 : (i % 2 === 0 ? 1.05 : 0.8);
+      const op = litMode ? (i % 3 === 0 ? 0.88 : 0.68) : (i % 3 === 0 ? 0.42 : 0.24);
+      farStars += `<circle cx="${sx}" cy="${sy}" r="${sr}" fill="#FFFFFF" opacity="${op}"/>`;
+    }
 
-  function playChime(freqs, dur, vol) {
-    if (!soundEnabled) return;
-    try {
-      var ctx = getAudioCtx();
-      if (ctx.state === 'suspended') {
-        ctx.resume().then(function () {
-          scheduleChime(ctx, freqs, dur, vol);
-        }).catch(function () {});
+    const skyLayer = `
+      <div class="p-layer" data-k="-0.28">
+        <svg viewBox="0 0 1920 960" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="sky-${litMode}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#050507"/>
+              <stop offset="52%" stop-color="${skyMid}"/>
+              <stop offset="100%" stop-color="#070709"/>
+            </linearGradient>
+            <linearGradient id="ribGrad-${litMode}" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="${ribShadow}"/>
+              <stop offset="55%" stop-color="${ribDark}"/>
+              <stop offset="100%" stop-color="${ribShadow}"/>
+            </linearGradient>
+          </defs>
+          <rect width="1920" height="960" fill="url(#sky-${litMode})"/>
+          ${farStars}
+        </svg>
+      </div>`;
+
+    // Layer 2 (Mid, data-k="0.175"): Subtle monochrome dark fluted slats + midground little stars
+    let ribs = '';
+    const totalCols = 24;
+    const step = 1920 / totalCols;
+    for (let i = 0; i < totalCols; i++) {
+      const x = i * step;
+      const isCenterSpan = i >= 8 && i <= 15;
+      const colW = isCenterSpan ? 26 : 42;
+      ribs += `
+        <g>
+          <rect x="${x}" y="0" width="${colW}" height="960" fill="url(#ribGrad-${litMode})" opacity="${isCenterSpan ? 0.44 : 0.62}"/>
+          <line x1="${x + colW}" y1="0" x2="${x + colW}" y2="960" stroke="${ribLitEdge}" stroke-width="1"/>
+        </g>`;
+    }
+
+    let midStars = '';
+    for (let i = 0; i < 90; i++) {
+      const sx = ((i * 271 + 89) % 1920);
+      const sy = ((i * 157 + 71) % 900);
+      const sr = (i % 4 === 0) ? 1.45 : 1.0;
+      const op = litMode ? (i % 2 === 0 ? 0.90 : 0.72) : 0.34;
+      midStars += `<circle cx="${sx}" cy="${sy}" r="${sr}" fill="#F4F4F5" opacity="${op}"/>`;
+    }
+
+    const arcadeLayer = `
+      <div class="p-layer" data-k="0.175">
+        <svg viewBox="0 0 1920 960" preserveAspectRatio="xMidYMid slice">
+          ${ribs}
+          ${midStars}
+        </svg>
+      </div>`;
+
+    // Layer 3 (Front, data-k="0.079"): Crisp little stars & delicate micro-glints (no triangles or large circles)
+    let frontStars = '';
+    for (let i = 0; i < 96; i++) {
+      const sx = ((i * 337 + 131) % 1920);
+      const sy = ((i * 193 + 53) % 910);
+      const op = litMode ? 0.92 : 0.40;
+      if (i % 7 === 0) {
+        const arm = 3.1;
+        frontStars += `
+          <g stroke="#FFFFFF" stroke-width="1.0" stroke-linecap="round" opacity="${op}">
+            <line x1="${sx - arm}" y1="${sy}" x2="${sx + arm}" y2="${sy}"/>
+            <line x1="${sx}" y1="${sy - arm}" x2="${sx}" y2="${sy + arm}"/>
+          </g>`;
       } else {
-        scheduleChime(ctx, freqs, dur, vol);
+        const sr = (i % 3 === 0) ? 1.55 : 1.05;
+        frontStars += `<circle cx="${sx}" cy="${sy}" r="${sr}" fill="#FFFFFF" opacity="${op}"/>`;
       }
-    } catch (err) {}
+    }
+
+    const starDustLayer = `
+      <div class="p-layer" data-k="0.079">
+        <svg viewBox="0 0 1920 960" preserveAspectRatio="xMidYMid slice">
+          ${frontStars}
+        </svg>
+      </div>`;
+
+    return skyLayer + arcadeLayer + starDustLayer;
   }
 
-  var soundBtn = document.getElementById('soundToggleBtn');
-  var soundLabel = document.getElementById('soundLabel');
-  soundBtn.addEventListener('click', function () {
-    soundEnabled = !soundEnabled;
-    soundBtn.setAttribute('aria-pressed', String(soundEnabled));
-    soundLabel.textContent = soundEnabled ? 'SFX ON' : 'SFX OFF';
-    if (soundEnabled) playChime([540, 740], 0.09, 0.11);
-  });
-
-  /* ---------- Toast notification ---------- */
-  var toastBox = document.getElementById('toast');
-  function showToast(msg) {
-    var item = document.createElement('div');
-    item.className = 'toast-item';
-    item.textContent = msg;
-    toastBox.appendChild(item);
-    requestAnimationFrame(function () { item.classList.add('is-shown'); });
-    setTimeout(function () {
-      item.classList.remove('is-shown');
-      setTimeout(function () { item.remove(); }, 200);
-    }, 2100);
+  const stageDark = document.getElementById('stageDark');
+  const stageLit = document.getElementById('stageLit');
+  const stageGlow = document.getElementById('stageGlow');
+  if (stageDark && stageLit) {
+    stageDark.innerHTML = buildBackdropSVG(false);
+    stageLit.innerHTML = buildBackdropSVG(true);
   }
 
-  /* ---------- Scroll progress bar & Back-to-top button ---------- */
-  var progressBar = document.getElementById('scrollProgress');
-  var toTopBtn = document.getElementById('toTopBtn');
-  var progRaf = null;
-  function updateProgress() {
-    progRaf = null;
-    var doc = document.documentElement;
-    var max = doc.scrollHeight - window.innerHeight;
-    var ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-    progressBar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
-    toTopBtn.classList.toggle('is-visible', window.scrollY > 420);
+  const heroEl = document.getElementById('hero');
+  const layers = document.querySelectorAll('.p-layer');
+  if (heroEl && stageLit) {
+    let curX = 0.54, curY = 0.46;
+    let tgtX = 0.54, tgtY = 0.46;
+
+    const applyLanternPos = (x, y) => {
+      const lx = `${(x * 100).toFixed(2)}%`;
+      const ly = `${(y * 100).toFixed(2)}%`;
+      stageLit.style.setProperty('--lx', lx);
+      stageLit.style.setProperty('--ly', ly);
+      if (stageGlow) {
+        stageGlow.style.setProperty('--lx', lx);
+        stageGlow.style.setProperty('--ly', ly);
+      }
+    };
+
+    const updateTarget = (clientX, clientY) => {
+      const rect = heroEl.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      tgtX = Math.max(0.05, Math.min(0.95, (clientX - rect.left) / rect.width));
+      tgtY = Math.max(0.08, Math.min(0.92, (clientY - rect.top) / rect.height));
+      if (reduceMotion) {
+        applyLanternPos(tgtX, tgtY);
+      }
+    };
+
+    if (finePointer) {
+      window.addEventListener('pointermove', (e) => updateTarget(e.clientX, e.clientY), { passive: true });
+    }
+
+    let lastTime = performance.now();
+    const tick = (now) => {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (!finePointer && !reduceMotion) {
+        const p = now / 1000;
+        tgtX = 0.5 + 0.24 * Math.sin(p * 0.42);
+        tgtY = 0.48 + 0.16 * Math.sin(p * 0.74);
+      }
+
+      const alpha = reduceMotion ? 1 : 1 - Math.exp(-dt / 0.13);
+      curX += (tgtX - curX) * alpha;
+      curY += (tgtY - curY) * alpha;
+
+      applyLanternPos(curX, curY);
+
+      if (!reduceMotion) {
+        const normOffset = (curX - 0.5) * 260;
+        for (const layer of layers) {
+          const k = parseFloat(layer.dataset.k || '0');
+          layer.style.setProperty('--tx', `${(normOffset * k).toFixed(2)}px`);
+        }
+        requestAnimationFrame(tick);
+      }
+    };
+    requestAnimationFrame(tick);
   }
-  window.addEventListener('scroll', function () {
-    if (!progRaf) progRaf = requestAnimationFrame(updateProgress);
+
+  /* ── 2. Scroll-Scrubbed Video Background (#features through #faq) ─────────── */
+  (() => {
+    const stage = document.getElementById('lowerStage');
+    const root = document.getElementById('lowerScrub');
+    const video = document.getElementById('scrubVideo');
+    const canvas = document.getElementById('scrubCanvas');
+    if (!stage || !root || !video || !canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    const MAX_W = window.matchMedia('(max-width: 768px)').matches ? 640 : 960;
+    let frames = [];
+    let target = 0;
+    let smooth = 0;
+    let lastIndex = -1;
+
+    const clamp = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v));
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = root.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.round((rect.width || window.innerWidth) * dpr));
+      canvas.height = Math.max(1, Math.round((rect.height || window.innerHeight) * dpr));
+      lastIndex = -1;
+    };
+
+    const drawCover = (img) => {
+      if (!ctx || !img.width || !img.height) return;
+      const cw = canvas.width;
+      const ch = canvas.height;
+      const s = Math.max(cw / img.width, ch / img.height);
+      const w = img.width * s;
+      const h = img.height * s;
+      ctx.clearRect(0, 0, cw, ch);
+      ctx.drawImage(img, (cw - w) / 2, (ch - h) * 0.54, w, h);
+    };
+
+    const getStageProgress = () => {
+      const r = stage.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const startOffset = vh * 0.65;
+      const span = Math.max(1, stage.offsetHeight - vh * 0.35);
+      return clamp((startOffset - r.top) / span, 0, 1);
+    };
+
+    const once = (el, ev) => new Promise((resolve) => el.addEventListener(ev, resolve, { once: true }));
+    const seekTo = (v, t) => new Promise((resolve) => {
+      if (Math.abs(v.currentTime - t) < 0.001) {
+        resolve();
+        return;
+      }
+      const done = () => { clearTimeout(timer); resolve(); };
+      const timer = setTimeout(done, 1000);
+      v.addEventListener('seeked', done, { once: true });
+      v.currentTime = t;
+    });
+
+    async function buildFrameCache() {
+      const rawSrc = video.currentSrc || video.querySelector('source')?.src || 'assets/scroll-bg.webm';
+      let vSrc = rawSrc;
+      let blobUrl = null;
+      try {
+        const resp = await fetch(rawSrc);
+        if (resp.ok) {
+          const blob = await resp.blob();
+          blobUrl = URL.createObjectURL(blob);
+          vSrc = blobUrl;
+        }
+      } catch {
+        /* Fallback to direct source (e.g. file://) */
+      }
+
+      const v = document.createElement('video');
+      v.muted = true;
+      v.playsInline = true;
+      v.preload = 'auto';
+      v.src = vSrc;
+      try {
+        if (v.readyState < 3) await once(v, 'canplaythrough');
+        if (!v.duration || !v.videoWidth) return [];
+        const count = Math.max(36, Math.min(90, Math.round(v.duration * 16)));
+        const scale = Math.min(1, MAX_W / v.videoWidth);
+        const w = Math.round(v.videoWidth * scale);
+        const h = Math.round(v.videoHeight * scale);
+        const out = [];
+        for (let i = 0; i < count; i++) {
+          await seekTo(v, (i / (count - 1)) * Math.max(0.05, v.duration - 0.05));
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          c.getContext('2d').drawImage(v, 0, 0, w, h);
+          out.push(c);
+        }
+        return out;
+      } finally {
+        v.removeAttribute('src');
+        v.load();
+        if (blobUrl) URL.revokeObjectURL(blobUrl);
+      }
+    }
+
+    const renderFrame = () => {
+      target = getStageProgress();
+      smooth = reduceMotion ? target : smooth + (target - smooth) * 0.12;
+      if (Math.abs(target - smooth) < 0.0005) smooth = target;
+
+      if (frames.length) {
+        const idx = Math.min(frames.length - 1, Math.max(0, Math.round(smooth * (frames.length - 1))));
+        if (idx !== lastIndex) {
+          drawCover(frames[idx]);
+          lastIndex = idx;
+        }
+      } else if (video.readyState >= 1 && video.duration) {
+        const t = smooth * Math.max(0.05, video.duration - 0.05);
+        if (!video.seeking && Math.abs(video.currentTime - t) > 0.035) {
+          video.currentTime = t;
+        }
+      }
+
+      requestAnimationFrame(renderFrame);
+    };
+
+    resize();
+    window.addEventListener('resize', resize);
+    video.muted = true;
+    video.playsInline = true;
+    video.play().then(() => video.pause()).catch(() => {});
+
+    const onReady = async () => {
+      root.classList.add('has-video');
+      await new Promise((r) => setTimeout(r, 200));
+      try {
+        const cached = await buildFrameCache();
+        if (cached.length) {
+          frames = cached;
+          lastIndex = -1;
+          root.classList.add('has-frames');
+        }
+      } catch {
+        /* Fallback to direct video seeking cleanly */
+      }
+    };
+
+    if (video.readyState >= 2) {
+      onReady();
+    } else {
+      video.addEventListener('loadeddata', onReady, { once: true });
+    }
+
+    requestAnimationFrame(renderFrame);
+  })();
+
+  /* ── 3. Topbar Scroll State & Reveal Observer ─────────────────────────────── */
+  const topbar = document.getElementById('topbar');
+  window.addEventListener('scroll', () => {
+    topbar?.classList.toggle('scrolled', window.scrollY > 18);
   }, { passive: true });
-  updateProgress();
 
-  toTopBtn.addEventListener('click', function () {
-    playChime([620], 0.06, 0.07);
-    window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
-  });
-
-  /* ---------- Stagger reveals (IntersectionObserver) ---------- */
-  var rvs = document.querySelectorAll('.rv');
-  if (prefersReduced || !('IntersectionObserver' in window)) {
-    rvs.forEach(function (el) { el.classList.add('in'); });
+  const reveals = document.querySelectorAll('[data-reveal]');
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    const io = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.setAttribute('data-reveal', 'visible');
+          io.unobserve(entry.target);
+        }
+      }
+    }, { threshold: 0.12 });
+    reveals.forEach((el) => io.observe(el));
   } else {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) {
-          e.target.classList.add('in');
-          io.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.08, rootMargin: '0px 0px -28px 0px' });
-    rvs.forEach(function (el) { io.observe(el); });
+    reveals.forEach((el) => el.setAttribute('data-reveal', 'visible'));
   }
 
-  /* ---------- Button ripple wave + Soft click sound ---------- */
-  document.querySelectorAll('.ripple-host').forEach(function (btn) {
-    btn.addEventListener('pointerdown', function (e) {
-      playChime([520], 0.06, 0.065);
-      if (prefersReduced) return;
-      var r = btn.getBoundingClientRect();
-      var rip = document.createElement('span');
-      rip.className = 'btn-ripple';
-      var size = Math.max(r.width, r.height) * 0.45;
-      rip.style.width = size + 'px';
-      rip.style.height = size + 'px';
-      rip.style.left = (e.clientX - r.left) + 'px';
-      rip.style.top = (e.clientY - r.top) + 'px';
-      btn.appendChild(rip);
-      setTimeout(function () { rip.remove(); }, 540);
+  /* ── 4. Web Audio Feedback for Interactive Client Controls ────────────────── */
+  let sfxEnabled = true;
+  let audioCtx = null;
+
+  function playClickSound(onState = true) {
+    if (!sfxEnabled) return;
+    const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextCtor) return;
+    try {
+      if (!audioCtx) audioCtx = new AudioContextCtor();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(onState ? 620 : 420, now);
+      osc.frequency.exponentialRampToValueAtTime(onState ? 840 : 280, now + 0.045);
+
+      gain.gain.setValueAtTime(0.055, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.06);
+    } catch {
+      /* Ignore blocked audio context cleanly */
+    }
+  }
+
+  const sfxBtn = document.getElementById('sfxBtn');
+  const sfxSwitch = document.getElementById('sfxSwitch');
+  const syncSfx = (next, playTone = true) => {
+    sfxEnabled = next;
+    sfxBtn?.setAttribute('aria-pressed', String(sfxEnabled));
+    sfxSwitch?.setAttribute('aria-checked', String(sfxEnabled));
+    if (sfxEnabled && playTone) playClickSound(true);
+  };
+
+  sfxBtn?.addEventListener('click', () => syncSfx(!sfxEnabled, true));
+  sfxSwitch?.addEventListener('click', () => syncSfx(!sfxEnabled, true));
+
+  /* ── 5. Lunar-Style Client Mockup Interactions ────────────────────────────── */
+  const tabs = document.querySelectorAll('.client-tab');
+  const panels = document.querySelectorAll('.tab-panel');
+  const modSwitches = document.querySelectorAll('.mod-switch');
+  const liveSummary = document.getElementById('liveSummary');
+
+  const updateActiveCount = () => {
+    const active = document.querySelectorAll('.mod-switch[aria-checked="true"]').length;
+    if (liveSummary) liveSummary.textContent = `KEY VALID · HWID LOCKED · ${active} ACTIVE`;
+  };
+  updateActiveCount();
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.tab;
+      tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+      panels.forEach((p) => p.classList.toggle('active', p.dataset.panel === target));
+      playClickSound(true);
     });
   });
 
-  /* ---------- Global Magnetic Physics + Scale + Specular Glint on ALL Buttons (.magnetic) ---------- */
-  if (!prefersReduced) {
-    var magItems = Array.prototype.slice.call(document.querySelectorAll('.magnetic')).map(function (el) {
-      var btnHost = el.classList.contains('btn') || el.classList.contains('copy-btn') ? el : el.querySelector('.btn');
-      var glint = null;
-      if (btnHost) {
-        glint = document.createElement('span');
-        glint.className = 'btn-glint';
-        glint.setAttribute('aria-hidden', 'true');
-        btnHost.appendChild(glint);
-      }
-      return {
-        el: el,
-        label: el.querySelector('.mag-label'),
-        glint: glint,
-        tx: 0, ty: 0, cx: 0, cy: 0,
-        ts: 1, cs: 1,
-        gx: 0, gy: 0,
-        active: false
-      };
-    });
-    var magRaf = null, magLast = performance.now();
-
-    function stepAllMagnetics(now) {
-      var dt = Math.min(48, now - magLast);
-      magLast = now;
-      var k = 1 - Math.pow(1 - 0.18, dt / 16.6667);
-      var needsMore = false;
-
-      for (var i = 0; i < magItems.length; i++) {
-        var m = magItems[i];
-        var dx = m.tx - m.cx, dy = m.ty - m.cy, ds = m.ts - m.cs;
-        if (Math.abs(dx) > 0.08 || Math.abs(dy) > 0.08 || Math.abs(ds) > 0.002) {
-          m.cx += dx * k; m.cy += dy * k; m.cs += ds * k;
-          needsMore = true;
-        } else {
-          m.cx = m.tx; m.cy = m.ty; m.cs = m.ts;
-        }
-        if (m.cx === 0 && m.cy === 0 && m.cs === 1 && !m.active) {
-          m.el.style.transform = '';
-          if (m.label) m.label.style.transform = '';
-        } else {
-          m.el.style.transform = 'translate3d(' + m.cx.toFixed(2) + 'px,' + m.cy.toFixed(2) + 'px,0) scale(' + m.cs.toFixed(4) + ')';
-          if (m.label) m.label.style.transform = 'translate3d(' + (m.cx * 0.36).toFixed(2) + 'px,' + (m.cy * 0.36).toFixed(2) + 'px,0)';
-        }
-        if (m.glint) {
-          m.glint.style.opacity = m.active ? '1' : '0';
-          if (m.active) m.glint.style.transform = 'translate3d(' + m.gx.toFixed(1) + 'px,' + m.gy.toFixed(1) + 'px,0)';
-        }
-      }
-      magRaf = needsMore ? requestAnimationFrame(stepAllMagnetics) : null;
-    }
-
-    function kickMag() {
-      if (!magRaf) { magLast = performance.now(); magRaf = requestAnimationFrame(stepAllMagnetics); }
-    }
-
-    magItems.forEach(function (m) {
-      m.el.addEventListener('pointermove', function (e) {
-        if (e.pointerType !== 'mouse') return;
-        var r = m.el.getBoundingClientRect();
-        m.active = true;
-        m.tx = Math.max(-10, Math.min(10, (e.clientX - (r.left + r.width / 2)) * 0.14));
-        m.ty = Math.max(-7, Math.min(7, (e.clientY - (r.top + r.height / 2)) * 0.2));
-        if (m.ts !== 0.96) m.ts = 1.032;
-        m.gx = e.clientX - r.left;
-        m.gy = e.clientY - r.top;
-        kickMag();
-      });
-      m.el.addEventListener('pointerdown', function () {
-        m.ts = 0.96;
-        kickMag();
-      });
-      window.addEventListener('pointerup', function () {
-        if (m.ts === 0.96) { m.ts = m.active ? 1.032 : 1; kickMag(); }
-      });
-      m.el.addEventListener('pointerleave', function () {
-        m.active = false;
-        m.tx = 0; m.ty = 0; m.ts = 1;
-        kickMag();
-      });
-    });
-  }
-
-  /* ---------- Interactive 2-Toggle Hero Card ---------- */
-  var rows = Array.prototype.slice.call(document.querySelectorAll('.mrow'));
-  var mockStatus = document.getElementById('mockStatus');
-  var mockStatusText = document.getElementById('mockStatusText');
-  var mockGlow = document.getElementById('mockGlow');
-  var SPARK_COLORS = ['#8b5cf6', '#a78bfa', '#c4b5fd', '#4cc38a', '#ffffff'];
-
-  function spawnSparks(x, y) {
-    if (prefersReduced) return;
-    for (var i = 0; i < 9; i++) {
-      var sp = document.createElement('span');
-      sp.className = 'spark';
-      var sz = 3 + Math.random() * 3.5;
-      sp.style.width = sz + 'px';
-      sp.style.height = sz + 'px';
-      sp.style.background = SPARK_COLORS[i % SPARK_COLORS.length];
-      sp.style.left = x + 'px';
-      sp.style.top = y + 'px';
-      document.body.appendChild(sp);
-      var ang = Math.random() * Math.PI * 2;
-      var dist = 34 + Math.random() * 52;
-      var dx = Math.cos(ang) * dist;
-      var dy = Math.sin(ang) * dist - 18;
-      sp.animate([
-        { transform: 'translate(0,0) scale(1)', opacity: 1 },
-        { transform: 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(0)', opacity: 0 }
-      ], { duration: 420 + Math.random() * 200, easing: 'cubic-bezier(0.22,1,0.36,1)', fill: 'forwards' });
-      (function (el) { setTimeout(function () { el.remove(); }, 680); })(sp);
-    }
-  }
-
-  function updateMockStatus() {
-    var activeCount = document.querySelectorAll('.mrow.is-on').length;
-    if (activeCount === 0) {
-      mockStatus.classList.add('idle');
-      mockStatusText.textContent = '0 / ' + rows.length + ' MODULES ACTIVE · STANDBY';
-      mockGlow.classList.remove('is-hot');
-    } else {
-      mockStatus.classList.remove('idle');
-      mockStatusText.textContent = 'KEY VALID · HWID LOCKED · ' + activeCount + ' / ' + rows.length + ' MODULES LIVE';
-      mockGlow.classList.toggle('is-hot', activeCount >= 1);
-    }
-  }
-
-  rows.forEach(function (row) {
-    function toggleRow() {
-      var wasOn = row.classList.contains('is-on');
-      row.classList.toggle('is-on');
-      row.setAttribute('aria-pressed', String(!wasOn));
-      if (!wasOn) {
-        playChime([580, 780], 0.095, 0.12);
-        var knob = row.querySelector('.mtoggle-knob');
-        if (knob) {
-          var r = knob.getBoundingClientRect();
-          spawnSparks(r.left + r.width * 0.5, r.top + r.height * 0.5);
-        }
-      } else {
-        playChime([420, 300], 0.085, 0.10);
-      }
-      updateMockStatus();
-    }
-    row.addEventListener('click', toggleRow);
-    row.addEventListener('keydown', function (e) {
-      if (e.key === ' ' || e.key === 'Enter') {
-        e.preventDefault();
-        toggleRow();
-      }
+  modSwitches.forEach((sw) => {
+    sw.addEventListener('click', () => {
+      const next = sw.getAttribute('aria-checked') !== 'true';
+      sw.setAttribute('aria-checked', String(next));
+      updateActiveCount();
+      playClickSound(next);
     });
   });
-  updateMockStatus();
 
-  /* ---------- Ultra-Smooth Architecture Bento rAF Tilt + Dual-Layer Spotlight ---------- */
-  var bentoGrid = document.getElementById('bentoGrid');
-  var bentoCards = Array.prototype.slice.call(bentoGrid.querySelectorAll('.bcard'));
-  var cardStates = bentoCards.map(function (c) {
-    return {
-      card: c,
-      glow: c.querySelector('.bcard-glow'),
-      left: 0, top: 0, width: 0, height: 0,
-      tx: 180, ty: 120, cx: 180, cy: 120,
-      trx: 0, try: 0, crx: 0, cry: 0,
-      tyLift: 0, cyLift: 0,
-      active: false
+  // Synced bind, bone, reapply & profile cyclers
+  const binds = ['RMB', 'XBUTTON1', 'LALT', 'CAPS'];
+  let bindIdx = 0;
+  document.querySelectorAll('.bind-cycle').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      bindIdx = (bindIdx + 1) % binds.length;
+      document.querySelectorAll('.bind-cycle').forEach((b) => { b.textContent = binds[bindIdx]; });
+      playClickSound(true);
+    });
+  });
+
+  const bones = ['HEAD', 'TORSO', 'ROOT'];
+  let boneIdx = 0;
+  document.querySelectorAll('.bone-cycle').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      boneIdx = (boneIdx + 1) % bones.length;
+      document.querySelectorAll('.bone-cycle').forEach((b) => { b.textContent = bones[boneIdx]; });
+      playClickSound(true);
+    });
+  });
+
+  const reapplies = ['1000 MS', '500 MS', '2000 MS'];
+  let reapplyIdx = 0;
+  document.querySelectorAll('.reapply-cycle').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      reapplyIdx = (reapplyIdx + 1) % reapplies.length;
+      document.querySelectorAll('.reapply-cycle').forEach((b) => { b.textContent = reapplies[reapplyIdx]; });
+      playClickSound(true);
+    });
+  });
+
+  const profiles = ['DEFAULT', 'LEGIT', 'RAGE'];
+  let profileIdx = 0;
+  const profileBtn = document.getElementById('profileCycle');
+  profileBtn?.addEventListener('click', () => {
+    profileIdx = (profileIdx + 1) % profiles.length;
+    profileBtn.textContent = profiles[profileIdx];
+    playClickSound(true);
+  });
+
+  // Live range readouts + Lunar-style white filled track progress
+  const bindSlider = (id, labelId, fmt) => {
+    const input = document.getElementById(id);
+    const label = document.getElementById(labelId);
+    if (!input) return;
+    const syncTrack = () => {
+      const min = Number(input.min || 0);
+      const max = Number(input.max || 100);
+      const val = Number(input.value);
+      const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+      input.style.setProperty('--pct', `${pct.toFixed(2)}%`);
+      if (label) label.textContent = fmt(input.value);
     };
+    syncTrack();
+    input.addEventListener('input', syncTrack);
+  };
+  bindSlider('fovSlider', 'fovVal', (v) => `${v}`);
+  bindSlider('leadSlider', 'leadVal', (v) => `${v}`);
+  bindSlider('smoothSlider', 'smoothVal', (v) => `${(Number(v) / 10).toFixed(1)}`);
+
+  // Simulated sigscan button inside Fast Flags tab
+  const scanBtn = document.getElementById('scanBtn');
+  const veReadout = document.getElementById('veReadout');
+  const fdmReadout = document.getElementById('fdmReadout');
+  scanBtn?.addEventListener('click', () => {
+    if (!veReadout || !fdmReadout) return;
+    playClickSound(true);
+    scanBtn.textContent = 'SCANNING';
+    veReadout.textContent = 'PROBING...';
+    fdmReadout.textContent = 'PROBING...';
+    setTimeout(() => {
+      veReadout.textContent = '0x7FF6..A10';
+      fdmReadout.textContent = 'RESOLVED';
+      scanBtn.textContent = 'RESCAN';
+      playClickSound(true);
+    }, 360);
   });
 
-  function measureBento() {
-    var gr = bentoGrid.getBoundingClientRect();
-    cardStates.forEach(function (s) {
-      var r = s.card.getBoundingClientRect();
-      s.left = r.left - gr.left;
-      s.top = r.top - gr.top;
-      s.width = r.width;
-      s.height = r.height;
-    });
-  }
-  if ('ResizeObserver' in window) new ResizeObserver(measureBento).observe(bentoGrid);
-  window.addEventListener('resize', measureBento, { passive: true });
-  measureBento();
-
-  if (!prefersReduced) {
-    var bentoRaf = null, bentoLast = performance.now();
-
-    function stepBentoMotion(now) {
-      var dt = Math.min(48, now - bentoLast);
-      bentoLast = now;
-      var kg = 1 - Math.pow(1 - 0.14, dt / 16.6667);
-      var kt = 1 - Math.pow(1 - 0.11, dt / 16.6667);
-      var needsMore = false;
-
-      for (var i = 0; i < cardStates.length; i++) {
-        var s = cardStates[i];
-        var dx = s.tx - s.cx, dy = s.ty - s.cy;
-        var drx = s.trx - s.crx, dry = s.try - s.cry, dl = s.tyLift - s.cyLift;
-
-        if (Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2) {
-          s.cx += dx * kg; s.cy += dy * kg; needsMore = true;
-        } else {
-          s.cx = s.tx; s.cy = s.ty;
-        }
-
-        if (Math.abs(drx) > 0.015 || Math.abs(dry) > 0.015 || Math.abs(dl) > 0.04) {
-          s.crx += drx * kt; s.cry += dry * kt; s.cyLift += dl * kt;
-          needsMore = true;
-        } else {
-          s.crx = s.trx; s.cry = s.try; s.cyLift = s.tyLift;
-        }
-
-        s.glow.style.transform = 'translate3d(' + s.cx.toFixed(1) + 'px,' + s.cy.toFixed(1) + 'px,0)';
-        s.glow.style.opacity = s.active ? '1' : '0';
-
-        if (s.crx === 0 && s.cry === 0 && s.cyLift === 0 && !s.active) {
-          s.card.style.transform = '';
-        } else {
-          s.card.style.transform = 'rotateX(' + s.crx.toFixed(2) + 'deg) rotateY(' + s.cry.toFixed(2) + 'deg) translateY(' + s.cyLift.toFixed(2) + 'px)';
-        }
+  /* ── 6. Copy SHA-256 Checksum ─────────────────────────────────────────────── */
+  const copyBtn = document.getElementById('copyHashBtn');
+  const fullHash = '5fcc920dfad1d1a3c3f1eea74746183ed4eba7a59941ec5bb64889d9693e071b';
+  copyBtn?.addEventListener('click', async () => {
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(fullHash);
+      copied = true;
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = fullHash;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        copied = document.execCommand('copy');
+      } catch {
+        copied = false;
       }
-
-      bentoRaf = needsMore ? requestAnimationFrame(stepBentoMotion) : null;
+      document.body.removeChild(ta);
     }
-
-    function kickBento() {
-      if (!bentoRaf) { bentoLast = performance.now(); bentoRaf = requestAnimationFrame(stepBentoMotion); }
-    }
-
-    bentoGrid.addEventListener('pointermove', function (e) {
-      if (e.pointerType !== 'mouse') return;
-      var gr = bentoGrid.getBoundingClientRect();
-      var gx = e.clientX - gr.left, gy = e.clientY - gr.top;
-      for (var i = 0; i < cardStates.length; i++) {
-        var s = cardStates[i];
-        var lx = gx - s.left, ly = gy - s.top;
-        var inside = lx >= -42 && lx <= s.width + 42 && ly >= -42 && ly <= s.height + 42;
-        s.active = inside;
-        if (inside) {
-          s.tx = lx; s.ty = ly;
-          var nx = Math.max(-0.5, Math.min(0.5, lx / s.width - 0.5));
-          var ny = Math.max(-0.5, Math.min(0.5, ly / s.height - 0.5));
-          s.trx = -ny * 5.2;
-          s.try = nx * 5.2;
-          s.tyLift = -3;
-        } else {
-          s.trx = 0; s.try = 0; s.tyLift = 0;
-        }
-      }
-      kickBento();
-    }, { passive: true });
-
-    bentoGrid.addEventListener('pointerleave', function () {
-      cardStates.forEach(function (s) {
-        s.active = false;
-        s.trx = 0; s.try = 0; s.tyLift = 0;
-      });
-      kickBento();
-    });
-  }
-
-  /* ---------- FAQ Accordion ---------- */
-  document.querySelectorAll('.faq-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var item = btn.closest('.faq-item');
-      var open = item.classList.toggle('is-open');
-      btn.setAttribute('aria-expanded', String(open));
-      playChime([open ? 600 : 420], 0.06, 0.075);
-    });
+    copyBtn.textContent = copied ? 'Copied' : 'Unavailable';
+    setTimeout(() => { copyBtn.textContent = 'Copy SHA256'; }, 1600);
   });
 
-  /* ---------- Copy SHA256 Hash + Verify Command ---------- */
-  function fallbackCopy(txt) {
-    var ta = document.createElement('textarea');
-    ta.value = txt;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand('copy'); } catch (err) {}
-    ta.remove();
-  }
-
-  var copyBtn = document.getElementById('copyhash');
-  var copyLabel = document.getElementById('copyLabel');
-  var copyLive = document.getElementById('copyLive');
-  var shaEl = document.getElementById('sha');
-  var copyTimer = null;
-
-  copyBtn.addEventListener('click', function () {
-    var hash = shaEl.textContent.trim();
-    var done = function () {
-      clearTimeout(copyTimer);
-      copyBtn.classList.add('is-copied');
-      copyLabel.textContent = 'Copied';
-      copyLive.textContent = 'SHA256 checksum copied to clipboard';
-      playChime([640, 860], 0.085, 0.10);
-      showToast('SHA256 checksum copied');
-      copyTimer = setTimeout(function () {
-        copyBtn.classList.remove('is-copied');
-        copyLabel.textContent = 'Copy';
-        copyLive.textContent = '';
-      }, 2000);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(hash).then(done, function () { fallbackCopy(hash); done(); });
-    } else {
-      fallbackCopy(hash);
-      done();
-    }
-  });
-
-  var copyCertBtn = document.getElementById('copyCert');
-  var copyCertLabel = document.getElementById('copyCertLabel');
-  var certTimer = null;
-  copyCertBtn.addEventListener('click', function () {
-    var cmd = document.getElementById('certCmd').textContent.trim();
-    var done = function () {
-      clearTimeout(certTimer);
-      copyCertBtn.classList.add('is-copied');
-      copyCertLabel.textContent = 'Copied';
-      playChime([640, 860], 0.085, 0.10);
-      showToast('Verify command copied');
-      certTimer = setTimeout(function () {
-        copyCertBtn.classList.remove('is-copied');
-        copyCertLabel.textContent = 'Copy cmd';
-      }, 1800);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(cmd).then(done, function () { fallbackCopy(cmd); done(); });
-    } else {
-      fallbackCopy(cmd);
-      done();
-    }
+  /* ── 7. FAQ Accordion ─────────────────────────────────────────────────────── */
+  document.querySelectorAll('.faq-trigger').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      const item = trigger.closest('.faq-item');
+      if (!item) return;
+      const willOpen = item.getAttribute('data-open') !== 'true';
+      item.setAttribute('data-open', String(willOpen));
+      trigger.setAttribute('aria-expanded', String(willOpen));
+    });
   });
 })();
 </script>
