@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ETSUKO — External Precision for Windows</title>
-<meta name="description" content="Etsuko External v1.0.18 for Windows. Direct DX11 overlay rendering, velocity-predicted Silent Aim, ClientVersion-gated Fast Flags, and automated offset recovery.">
+<meta name="description" content="Etsuko External v1.0.19 for Windows. Direct DX11 overlay rendering, velocity-predicted Silent Aim, ClientVersion-gated Fast Flags, and automated offset recovery.">
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -50,6 +50,7 @@
 
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
     --ease-reveal: cubic-bezier(0.25, 0.1, 0.25, 1);
+    --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
     --container: 1180px;
   }
 
@@ -187,15 +188,51 @@
     gap: 28px;
   }
 
+  .scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    z-index: 80;
+    pointer-events: none;
+    transform-origin: 0 50%;
+    transform: scaleX(var(--scroll-progress, 0));
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.35), #FFFFFF);
+    will-change: transform;
+  }
+
   .nav-links a {
+    position: relative;
+    padding: 4px 0;
     font-size: 13px;
     font-weight: 500;
     color: var(--text-2);
-    transition: color 0.18s ease;
+    transition: color 0.24s var(--ease-expo);
   }
 
-  .nav-links a:hover {
+  .nav-links a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1.5px;
+    background: #FFFFFF;
+    transform-origin: left center;
+    transform: scaleX(0);
+    opacity: 0.9;
+    transition: transform 0.42s var(--ease-expo);
+  }
+
+  .nav-links a:hover,
+  .nav-links a.is-active {
     color: var(--text);
+  }
+
+  .nav-links a:hover::after,
+  .nav-links a.is-active::after {
+    transform: scaleX(1);
   }
 
   .nav-actions {
@@ -345,8 +382,39 @@
   }
 
   /* Hero Left Column (Monochrome Minimalist) */
+  .btn-primary,
+  .btn-secondary {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-primary svg {
+    transition: transform 0.45s var(--ease-expo);
+  }
+
+  .btn-primary:hover svg {
+    transform: translateX(3px);
+  }
+
+  .btn-secondary::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.06);
+    transform-origin: bottom center;
+    transform: scaleY(0);
+    transition: transform 0.5s var(--ease-expo);
+    pointer-events: none;
+  }
+
+  .btn-secondary:hover::before {
+    transform: scaleY(1);
+  }
+
   .hero-copy {
     max-width: 540px;
+    transform: translate3d(0, calc(var(--hero-exit, 0) * -24px), 0);
+    will-change: transform;
   }
 
   .release-chip {
@@ -598,6 +666,7 @@
   }
 
   .client-tabs {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 4px;
@@ -631,14 +700,16 @@
     color: #FFFFFF;
   }
 
-  .client-tab[aria-selected="true"]::after {
-    content: "";
+  .client-tab-indicator {
     position: absolute;
-    left: 2px;
-    right: 2px;
+    left: 0;
     bottom: 0;
     height: 2px;
+    width: var(--tab-w, 0px);
+    transform: translate3d(var(--tab-x, 0px), 0, 0);
     background: #FFFFFF;
+    pointer-events: none;
+    transition: transform 0.42s var(--ease-expo), width 0.42s var(--ease-expo);
   }
 
   .client-body {
@@ -666,12 +737,22 @@
 
   .tab-panel.active {
     display: flex;
-    animation: panelFade 0.18s var(--ease);
   }
 
-  @keyframes panelFade {
-    from { opacity: 0; transform: translateY(3px); }
-    to { opacity: 1; transform: translateY(0); }
+  .tab-panel.active .ui-group,
+  .tab-panel.active .ui-row {
+    animation: panelFlyUp 0.56s var(--ease-expo) calc(34ms * var(--ri, 0)) both;
+  }
+
+  @keyframes panelFlyUp {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 16px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
   }
 
   .ui-group {
@@ -1442,16 +1523,91 @@
     color: var(--text);
   }
 
-  /* ── Scroll Reveal ─────────────────────────────────────────────── */
-  .js [data-reveal] {
-    opacity: 0;
-    transform: translateY(16px);
-    transition: opacity 0.65s var(--ease-reveal), transform 0.65s var(--ease-reveal);
+  /* ── Kinetic Masked Typography, Hero Entrance & Scroll Reveal (Lenis-style) ── */
+  .clip-mask,
+  .kinetic-mask {
+    display: block;
+    overflow: hidden;
   }
 
-  .js [data-reveal="visible"] {
+  .js .clip-line {
+    display: block;
+    transform: translate3d(0, 118%, 0);
+    transition: transform 1.25s var(--ease-expo) calc(130ms * var(--i, 0));
+    will-change: transform;
+  }
+
+  .js.is-ready .clip-line {
+    transform: translate3d(0, 0, 0);
+  }
+
+  .js .hero-stagger {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+    transition:
+      opacity 1.15s var(--ease-expo) calc(120ms + 90ms * var(--hi, 0)),
+      transform 1.15s var(--ease-expo) calc(120ms + 90ms * var(--hi, 0));
+    will-change: opacity, transform;
+  }
+
+  .js.is-ready .hero-stagger {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
+  }
+
+  .js .client-shell {
+    opacity: 0;
+    transform: translate3d(0, 44px, 0) scale(0.965);
+    transition:
+      opacity 1.3s var(--ease-expo) 240ms,
+      transform 1.3s var(--ease-expo) 240ms;
+    will-change: opacity, transform;
+  }
+
+  .js.is-ready .client-shell {
+    opacity: 1;
+    transform: translate3d(0, calc(var(--hero-exit, 0) * -14px), 0) scale(1);
+  }
+
+  .js .section-head[data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .js .kinetic-fly {
+    display: block;
+    opacity: 0;
+    transform: translate3d(0, 115%, 0);
+    transition:
+      transform 1.15s var(--ease-expo) calc(110ms * var(--ki, 0)),
+      opacity 0.9s var(--ease-expo) calc(110ms * var(--ki, 0));
+    will-change: transform, opacity;
+  }
+
+  .js [data-reveal="visible"] .kinetic-fly {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .js [data-reveal]:not(.section-head) {
+    opacity: 0;
+    transform: translate3d(0, 46px, 0) scale(0.975);
+    transition:
+      opacity 1.05s var(--ease-expo) calc(85ms * var(--si, 0)),
+      transform 1.05s var(--ease-expo) calc(85ms * var(--si, 0)),
+      border-color 0.25s ease,
+      background 0.25s ease;
+    will-change: opacity, transform;
+  }
+
+  .js [data-reveal="visible"]:not(.section-head) {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  .js .feature-card[data-reveal="visible"]:hover {
+    transform: translate3d(0, -4px, 0) scale(1);
+    transition-delay: 0ms;
   }
 
   /* ── Responsive ────────────────────────────────────────────────── */
@@ -1541,15 +1697,24 @@
       scroll-behavior: auto;
     }
 
-    .js [data-reveal] {
-      opacity: 1;
-      transform: none;
-      transition: none;
+    .js .clip-line,
+    .js .hero-stagger,
+    .js .client-shell,
+    .js .kinetic-fly,
+    .js [data-reveal],
+    .tab-panel.active .ui-group,
+    .tab-panel.active .ui-row {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+      animation: none !important;
     }
   }
 </style>
 </head>
 <body>
+
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
   <!-- Top Navigation -->
   <header class="topbar" id="topbar">
@@ -1593,7 +1758,7 @@
         <div class="hero-copy">
           <div class="release-chip">
             <span class="release-dot"></span>
-            <span>Official Release · v1.0.18</span>
+            <span>Official Release · v1.0.19</span>
           </div>
 
           <h2 class="hero-title">
@@ -1637,7 +1802,7 @@
             </div>
             <div class="client-caption">
               <img src="logo.png" alt="" aria-hidden="true">
-              <span>ETSUKO EXTERNAL v1.0.18</span>
+              <span>ETSUKO EXTERNAL v1.0.19</span>
             </div>
             <div class="client-win-controls">
               <button type="button" class="sfx-icon-btn" id="sfxBtn" aria-pressed="true" aria-label="Toggle UI click sound" title="Toggle UI click sound">
@@ -1857,7 +2022,7 @@
               <div class="ui-group">
                 <div class="ui-group-head">
                   <span>Build Manifest</span>
-                  <span>v1.0.18</span>
+                  <span>v1.0.19</span>
                 </div>
                 <div class="ui-row">
                   <span class="ui-row-title">Memory API</span>
@@ -1987,11 +2152,11 @@
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                 </div>
                 <h3>Compact Binary Footprint</h3>
-                <p>Ships as a single 3.2 MB Windows installer without external runtime bloat, keeping CPU overhead minimal during long sessions.</p>
+                <p>Ships as a single 3.4 MB Windows installer without external runtime bloat, keeping CPU overhead minimal during long sessions.</p>
               </div>
               <div class="feature-spec">
                 <span>Installer</span>
-                <span>3.2 MB x64</span>
+                <span>3.4 MB x64</span>
               </div>
             </article>
           </div>
@@ -2045,10 +2210,25 @@
             <article class="changelog-item">
               <div class="cl-ver">
                 <div class="cl-tag">
-                  <span>v1.0.18</span>
+                  <span>v1.0.19</span>
                   <span class="cl-badge">Latest</span>
                 </div>
                 <span class="cl-date">Current Installer</span>
+              </div>
+              <ul class="cl-notes">
+                <li>New <strong>Music</strong> tab: search any song, play the full track, and let the queue keep the next one ready.</li>
+                <li>Full-length playback with no 30-second preview stage. Picking a new song cuts the old one instantly instead of playing under it.</li>
+                <li>Transport, seek bar and timers now mirror the live stream, and a dead or corrupt source reconnects once by itself.</li>
+                <li>Song rows and the player bar show real album art; playlists, liked songs and import live in the library rail.</li>
+              </ul>
+            </article>
+
+            <article class="changelog-item">
+              <div class="cl-ver">
+                <div class="cl-tag">
+                  <span>v1.0.18</span>
+                </div>
+                <span class="cl-date">Previous Build</span>
               </div>
               <ul class="cl-notes">
                 <li>Fast Flags refuse to write when the offset table belongs to a different client build, and bool writes verify the slot before touching it.</li>
@@ -2128,11 +2308,11 @@
                   </div>
                   <div class="dl-spec">
                     <div class="dl-spec-k">Version</div>
-                    <div class="dl-spec-v">v1.0.18</div>
+                    <div class="dl-spec-v">v1.0.19</div>
                   </div>
                   <div class="dl-spec">
                     <div class="dl-spec-k">File Size</div>
-                    <div class="dl-spec-v">3.2 MB</div>
+                    <div class="dl-spec-v">3.4 MB</div>
                   </div>
                   <div class="dl-spec">
                     <div class="dl-spec-k">Target OS</div>
@@ -2141,14 +2321,14 @@
                 </div>
 
                 <div class="hash-box" style="margin-bottom: 20px;">
-                  <span class="hash-val" id="shaText" title="SHA-256 Checksum">SHA256: 9c9d52712700fee51c12d0362cf45a92dcfbffffe9804004d076761401c897bb</span>
+                  <span class="hash-val" id="shaText" title="SHA-256 Checksum">SHA256: e6ef43c32e4c09588b342060ec62a52d2b3894f6dd7e45905ecad24487acb437</span>
                   <button type="button" class="copy-btn" id="copyHashBtn">Copy SHA256</button>
                 </div>
               </div>
 
               <div class="hero-cta-row" style="margin-bottom: 0;">
                 <a class="btn-primary" href="setup/EtsukoSetup.exe" download>
-                  <span>Download Etsuko v1.0.18</span>
+                  <span>Download Etsuko v1.0.19</span>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
                   </svg>
@@ -2241,7 +2421,7 @@
   <footer class="footer">
     <div class="container footer-inner">
       <div>
-        <span>ETSUKO EXTERNAL · v1.0.18</span>
+        <span>ETSUKO EXTERNAL · v1.0.19</span>
         <p style="font-size:12px;color:var(--text-muted);margin-top:4px">Not affiliated with Roblox Corporation. Use at your own discretion.</p>
       </div>
       <div class="footer-links">
@@ -2593,13 +2773,111 @@
     requestAnimationFrame(renderFrame);
   })();
 
-  /* ── 3. Topbar Scroll State & Reveal Observer ─────────────────────────────── */
+  /* ── 3. Topbar, Scroll Progress, Kinetic Wrappers & Reveal Choreography ────── */
   const topbar = document.getElementById('topbar');
-  window.addEventListener('scroll', () => {
-    topbar?.classList.toggle('scrolled', window.scrollY > 18);
-  }, { passive: true });
+  const heroCopyEl = document.querySelector('.hero-copy');
+  const clientShellEl = document.getElementById('clientPreview');
+  const navSectionLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
+
+  // Setup hero kinetic masks & staggers before triggering .is-ready
+  const heroTitleEl = document.querySelector('.hero-title');
+  if (heroTitleEl && !heroTitleEl.querySelector('.clip-mask')) {
+    const primaryNode = heroTitleEl.firstChild;
+    const primaryText = primaryNode?.textContent?.trim() || 'ETSUKO';
+    const subSpan = heroTitleEl.querySelector('span');
+    const secondaryText = subSpan?.textContent?.trim() || 'EXTERNAL';
+    heroTitleEl.innerHTML =
+      `<span class="clip-mask"><span class="clip-line" style="--i:0">${primaryText}</span></span>` +
+      `<span class="clip-mask"><span class="clip-line" style="--i:1"><span>${secondaryText}</span></span></span>`;
+  }
+
+  document.querySelectorAll('.hero-copy > :not(.hero-title)').forEach((el, idx) => {
+    el.classList.add('hero-stagger');
+    el.style.setProperty('--hi', String(idx));
+  });
+
+  // Wrap .section-head blocks with Lenis-style clip masks & stagger lines
+  document.querySelectorAll('.section-head').forEach((head) => {
+    head.setAttribute('data-reveal', '');
+    Array.from(head.children).forEach((child, idx) => {
+      if (child.parentElement?.classList.contains('kinetic-mask')) return;
+      const mask = document.createElement('span');
+      mask.className = 'kinetic-mask';
+      const inner = document.createElement('span');
+      inner.className = 'kinetic-fly';
+      inner.style.setProperty('--ki', String(idx));
+      child.parentNode?.insertBefore(mask, child);
+      inner.appendChild(child);
+      mask.appendChild(inner);
+    });
+  });
+
+  // Animate changelog & FAQ items individually with stagger instead of one flat block
+  document.querySelectorAll('.changelog-list[data-reveal], .faq-list[data-reveal]').forEach((list) => {
+    list.removeAttribute('data-reveal');
+  });
+  document.querySelectorAll('.changelog-item, .faq-item').forEach((item) => {
+    if (!item.hasAttribute('data-reveal')) item.setAttribute('data-reveal', '');
+  });
+
+  const assignStagger = (selector) => {
+    document.querySelectorAll(selector).forEach((container) => {
+      Array.from(container.children).forEach((child, idx) => {
+        if (child.hasAttribute('data-reveal')) {
+          child.style.setProperty('--si', String(idx));
+        }
+      });
+    });
+  };
+  assignStagger('.feature-grid');
+  assignStagger('.pipeline');
+  assignStagger('.changelog-list');
+  assignStagger('.download-grid');
+  assignStagger('.faq-list');
+
+  const syncScrollChoreography = (scrollPos = window.scrollY) => {
+    topbar?.classList.toggle('scrolled', scrollPos > 18);
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const progress = Math.min(1, Math.max(0, scrollPos / maxScroll));
+    document.documentElement.style.setProperty('--scroll-progress', progress.toFixed(4));
+
+    if (heroEl && !reduceMotion) {
+      const heroH = Math.max(1, heroEl.offsetHeight);
+      const heroExit = Math.min(1, Math.max(0, scrollPos / heroH));
+      heroCopyEl?.style.setProperty('--hero-exit', heroExit.toFixed(4));
+      clientShellEl?.style.setProperty('--hero-exit', heroExit.toFixed(4));
+    }
+
+    let currentId = '';
+    for (const link of navSectionLinks) {
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target && target.getBoundingClientRect().top <= 160) {
+        currentId = target.id;
+      }
+    }
+    for (const link of navSectionLinks) {
+      link.classList.toggle('is-active', Boolean(currentId) && link.getAttribute('href') === `#${currentId}`);
+    }
+  };
+
+  if (lenis) {
+    lenis.on('scroll', ({ scroll }) => syncScrollChoreography(scroll));
+  }
+  window.addEventListener('scroll', () => syncScrollChoreography(window.scrollY), { passive: true });
+  syncScrollChoreography(window.scrollY);
 
   const reveals = document.querySelectorAll('[data-reveal]');
+  const revealNowIfVisible = () => {
+    const vh = window.innerHeight || 900;
+    reveals.forEach((el) => {
+      if (el.getAttribute('data-reveal') === 'visible') return;
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= vh * 0.94 && rect.bottom >= 0) {
+        el.setAttribute('data-reveal', 'visible');
+      }
+    });
+  };
+
   if ('IntersectionObserver' in window && !reduceMotion) {
     const io = new IntersectionObserver((entries) => {
       for (const entry of entries) {
@@ -2608,11 +2886,20 @@
           io.unobserve(entry.target);
         }
       }
-    }, { threshold: 0.12 });
+    }, { threshold: 0.08, rootMargin: '0px 0px -5% 0px' });
     reveals.forEach((el) => io.observe(el));
+    if (lenis) lenis.on('scroll', revealNowIfVisible);
+    window.addEventListener('scroll', revealNowIfVisible, { passive: true });
   } else {
     reveals.forEach((el) => el.setAttribute('data-reveal', 'visible'));
   }
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      document.documentElement.classList.add('is-ready');
+      revealNowIfVisible();
+    });
+  });
 
   /* ── 4. Web Audio Feedback for Interactive Client Controls ────────────────── */
   let sfxEnabled = true;
@@ -2669,11 +2956,46 @@
   };
   updateActiveCount();
 
+  const tabBar = document.querySelector('.client-tabs');
+  let tabIndicator = null;
+  if (tabBar) {
+    tabIndicator = document.createElement('span');
+    tabIndicator.className = 'client-tab-indicator';
+    tabIndicator.setAttribute('aria-hidden', 'true');
+    tabBar.appendChild(tabIndicator);
+  }
+
+  const syncTabIndicator = (activeTab) => {
+    if (!tabBar || !tabIndicator || !activeTab) return;
+    tabBar.style.setProperty('--tab-x', `${activeTab.offsetLeft}px`);
+    tabBar.style.setProperty('--tab-w', `${activeTab.offsetWidth}px`);
+  };
+
+  panels.forEach((panel) => {
+    panel.querySelectorAll('.ui-group, .ui-row').forEach((row, idx) => {
+      row.style.setProperty('--ri', String(idx));
+    });
+  });
+
+  const initialActiveTab = document.querySelector('.client-tab[aria-selected="true"]') || tabs[0];
+  syncTabIndicator(initialActiveTab);
+  window.addEventListener('resize', () => {
+    syncTabIndicator(document.querySelector('.client-tab[aria-selected="true"]'));
+  }, { passive: true });
+
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
       const target = tab.dataset.tab;
       tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
-      panels.forEach((p) => p.classList.toggle('active', p.dataset.panel === target));
+      panels.forEach((p) => {
+        const match = p.dataset.panel === target;
+        p.classList.remove('active');
+        if (match) {
+          void p.offsetWidth;
+          p.classList.add('active');
+        }
+      });
+      syncTabIndicator(tab);
       playClickSound(true);
     });
   });
@@ -2767,7 +3089,7 @@
 
   /* ── 6. Copy SHA-256 Checksum ─────────────────────────────────────────────── */
   const copyBtn = document.getElementById('copyHashBtn');
-  const fullHash = '9c9d52712700fee51c12d0362cf45a92dcfbffffe9804004d076761401c897bb';
+  const fullHash = 'e6ef43c32e4c09588b342060ec62a52d2b3894f6dd7e45905ecad24487acb437';
   copyBtn?.addEventListener('click', async () => {
     let copied = false;
     try {
