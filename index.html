@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/vendor/lenis.css">
 <script>document.documentElement.classList.add('js');</script>
 <style>
   html, body {
@@ -64,7 +65,7 @@
   }
 
   html {
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -2252,12 +2253,28 @@
     </div>
   </footer>
 
+<script src="assets/vendor/lenis.min.js"></script>
+
 <script>
 (() => {
   'use strict';
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  /* ── 0. Lenis Smooth Scroll ───────────────────────────────────────────────── */
+  let lenis = null;
+  if (typeof window.Lenis === 'function') {
+    lenis = new window.Lenis({
+      autoRaf: true,
+      lerp: 0.088,
+      wheelMultiplier: 0.95,
+      smoothWheel: true,
+      anchors: { offset: -64 },
+      respectReducedMotion: true,
+    });
+    window.__etsukoLenis = lenis;
+  }
 
   /* ── 1. Monochrome Cursor Lantern + Tiny Starfield Parallax ───────────────── */
   function buildBackdropSVG(litMode) {
