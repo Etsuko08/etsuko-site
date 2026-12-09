@@ -172,7 +172,7 @@
     font-weight: 700;
     font-size: 15px;
     letter-spacing: 0.08em;
-    color: var(--text);
+    color: #FFFFFF;
   }
 
   .brand img {
@@ -281,7 +281,7 @@
     opacity: 0.92;
   }
 
-  /* ── Hero + Monochrome Cursor Lantern & Tiny Starfield ─────────── */
+  /* ── Hero + Animated Fluted Glass Bars, Cursor Lantern & Changing Starfield */
   .hero {
     position: relative;
     min-height: 100vh;
@@ -302,37 +302,16 @@
     user-select: none;
     -webkit-user-select: none;
     z-index: 0;
+    background: linear-gradient(180deg, #050507 0%, #09090C 52%, #070709 100%);
   }
 
-  .lantern-stack {
+  .lantern-canvas {
     position: absolute;
-    top: 0;
-    left: -18%;
-    width: 136%;
+    inset: 0;
+    width: 100%;
     height: 100%;
+    display: block;
     pointer-events: none;
-  }
-
-  .lantern-stack--dark {
-    filter: brightness(0.86) contrast(1.1);
-    opacity: 0.96;
-  }
-
-  .lantern-stack--lit {
-    --lx: 54%;
-    --ly: 46%;
-    --lr: 380px;
-    opacity: 1;
-    -webkit-mask-image: radial-gradient(circle var(--lr) at var(--lx) var(--ly),
-      rgba(0, 0, 0, 1) 0%,
-      rgba(0, 0, 0, 0.92) 38%,
-      rgba(0, 0, 0, 0.42) 70%,
-      rgba(0, 0, 0, 0) 100%);
-    mask-image: radial-gradient(circle var(--lr) at var(--lx) var(--ly),
-      rgba(0, 0, 0, 1) 0%,
-      rgba(0, 0, 0, 0.92) 38%,
-      rgba(0, 0, 0, 0.42) 70%,
-      rgba(0, 0, 0, 0) 100%);
   }
 
   .lantern-glow {
@@ -347,18 +326,6 @@
       rgba(255, 255, 255, 0.025) 45%,
       transparent 78%
     );
-  }
-
-  .p-layer {
-    position: absolute;
-    inset: 0;
-    will-change: transform;
-    transform: translate3d(var(--tx, 0px), 0, 0);
-  }
-
-  .p-layer svg {
-    width: 100%;
-    height: 100%;
   }
 
   .hero-scrim {
@@ -447,12 +414,17 @@
     font-size: clamp(46px, 6.2vw, 76px);
     line-height: 0.94;
     letter-spacing: -0.04em;
-    color: var(--text);
+    color: #FFFFFF;
     text-transform: uppercase;
     margin-bottom: 14px;
   }
 
-  .hero-title span {
+  .hero-title .clip-line {
+    color: #FFFFFF;
+  }
+
+  .hero-title > span:not(.clip-mask),
+  .hero-title .hero-title-sub {
     display: block;
     color: #9A9AA3;
   }
@@ -1569,6 +1541,10 @@
     transform: translate3d(0, calc(var(--hero-exit, 0) * -14px), 0) scale(1);
   }
 
+  .js.hero-settled .client-shell {
+    transition: none;
+  }
+
   .js .section-head[data-reveal] {
     opacity: 1;
     transform: none;
@@ -1607,6 +1583,7 @@
 
   .js .feature-card[data-reveal="visible"]:hover {
     transform: translate3d(0, -4px, 0) scale(1);
+    transition: transform 0.26s var(--ease-expo), border-color 0.22s ease, background 0.22s ease;
     transition-delay: 0ms;
   }
 
@@ -1744,10 +1721,9 @@
     <section class="hero" id="hero">
       <h1 class="sr-only">Etsuko External for Windows</h1>
 
-      <!-- Dual-stack parallax backdrop: dark resting shell + cursor-revealed tiny stars & slats -->
+      <!-- Animated glass bars + cursor lantern spotlight + twinkling/changing parallax starfield -->
       <div class="lantern-stage" aria-hidden="true">
-        <div class="lantern-stack lantern-stack--dark" id="stageDark"></div>
-        <div class="lantern-stack lantern-stack--lit" id="stageLit"></div>
+        <canvas class="lantern-canvas" id="lanternCanvas"></canvas>
         <div class="lantern-glow" id="stageGlow"></div>
       </div>
 
@@ -1790,7 +1766,7 @@
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
             </svg>
-            <span>Move pointer to sweep monochrome lantern &amp; starfield</span>
+            <span>Move pointer to sweep glass lantern &amp; starfield</span>
           </div>
         </div>
 
@@ -2447,8 +2423,8 @@
   if (typeof window.Lenis === 'function') {
     lenis = new window.Lenis({
       autoRaf: true,
-      lerp: 0.088,
-      wheelMultiplier: 0.95,
+      lerp: 0.08,
+      wheelMultiplier: 1.0,
       smoothWheel: true,
       anchors: { offset: -64 },
       respectReducedMotion: true,
@@ -2456,127 +2432,133 @@
     window.__etsukoLenis = lenis;
   }
 
-  /* ── 1. Monochrome Cursor Lantern + Tiny Starfield Parallax ───────────────── */
-  function buildBackdropSVG(litMode) {
-    const skyMid = litMode ? '#16161B' : '#09090C';
-    const ribDark = litMode ? '#141418' : '#0B0B0D';
-    const ribShadow = litMode ? '#09090B' : '#050507';
-    const ribLitEdge = litMode ? 'rgba(255, 255, 255, 0.09)' : 'rgba(255, 255, 255, 0.025)';
+  /* ── 1. Monochrome Fluted Glass Bars, Cursor Lantern & Changing Starfield ──── */
+  (() => {
+    const heroEl = document.getElementById('hero');
+    const canvas = document.getElementById('lanternCanvas');
+    const stageGlow = document.getElementById('stageGlow');
+    if (!heroEl || !canvas) return;
+    const ctx = canvas.getContext('2d', { alpha: true });
+    if (!ctx) return;
 
-    // Layer 1 (Back, data-k="-0.28"): Deep monochrome sky + distant little stars
-    let farStars = '';
-    for (let i = 0; i < 145; i++) {
-      const sx = ((i * 197 + 43) % 1920);
-      const sy = ((i * 131 + 29) % 920);
-      const sr = (i % 5 === 0) ? 1.35 : (i % 2 === 0 ? 1.05 : 0.8);
-      const op = litMode ? (i % 3 === 0 ? 0.88 : 0.68) : (i % 3 === 0 ? 0.42 : 0.24);
-      farStars += `<circle cx="${sx}" cy="${sy}" r="${sr}" fill="#FFFFFF" opacity="${op}"/>`;
-    }
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let heroVisible = true;
 
-    const skyLayer = `
-      <div class="p-layer" data-k="-0.28">
-        <svg viewBox="0 0 1920 960" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <linearGradient id="sky-${litMode}" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#050507"/>
-              <stop offset="52%" stop-color="${skyMid}"/>
-              <stop offset="100%" stop-color="#070709"/>
-            </linearGradient>
-            <linearGradient id="ribGrad-${litMode}" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="${ribShadow}"/>
-              <stop offset="55%" stop-color="${ribDark}"/>
-              <stop offset="100%" stop-color="${ribShadow}"/>
-            </linearGradient>
-          </defs>
-          <rect width="1920" height="960" fill="url(#sky-${litMode})"/>
-          ${farStars}
-        </svg>
-      </div>`;
-
-    // Layer 2 (Mid, data-k="0.175"): Subtle monochrome dark fluted slats + midground little stars
-    let ribs = '';
-    const totalCols = 24;
-    const step = 1920 / totalCols;
-    for (let i = 0; i < totalCols; i++) {
-      const x = i * step;
-      const isCenterSpan = i >= 8 && i <= 15;
-      const colW = isCenterSpan ? 26 : 42;
-      ribs += `
-        <g>
-          <rect x="${x}" y="0" width="${colW}" height="960" fill="url(#ribGrad-${litMode})" opacity="${isCenterSpan ? 0.44 : 0.62}"/>
-          <line x1="${x + colW}" y1="0" x2="${x + colW}" y2="960" stroke="${ribLitEdge}" stroke-width="1"/>
-        </g>`;
-    }
-
-    let midStars = '';
-    for (let i = 0; i < 90; i++) {
-      const sx = ((i * 271 + 89) % 1920);
-      const sy = ((i * 157 + 71) % 900);
-      const sr = (i % 4 === 0) ? 1.45 : 1.0;
-      const op = litMode ? (i % 2 === 0 ? 0.90 : 0.72) : 0.34;
-      midStars += `<circle cx="${sx}" cy="${sy}" r="${sr}" fill="#F4F4F5" opacity="${op}"/>`;
-    }
-
-    const arcadeLayer = `
-      <div class="p-layer" data-k="0.175">
-        <svg viewBox="0 0 1920 960" preserveAspectRatio="xMidYMid slice">
-          ${ribs}
-          ${midStars}
-        </svg>
-      </div>`;
-
-    // Layer 3 (Front, data-k="0.079"): Crisp little stars & delicate micro-glints (no triangles or large circles)
-    let frontStars = '';
-    for (let i = 0; i < 96; i++) {
-      const sx = ((i * 337 + 131) % 1920);
-      const sy = ((i * 193 + 53) % 910);
-      const op = litMode ? 0.92 : 0.40;
-      if (i % 7 === 0) {
-        const arm = 3.1;
-        frontStars += `
-          <g stroke="#FFFFFF" stroke-width="1.0" stroke-linecap="round" opacity="${op}">
-            <line x1="${sx - arm}" y1="${sy}" x2="${sx + arm}" y2="${sy}"/>
-            <line x1="${sx}" y1="${sy - arm}" x2="${sx}" y2="${sy + arm}"/>
-          </g>`;
-      } else {
-        const sr = (i % 3 === 0) ? 1.55 : 1.05;
-        frontStars += `<circle cx="${sx}" cy="${sy}" r="${sr}" fill="#FFFFFF" opacity="${op}"/>`;
-      }
-    }
-
-    const starDustLayer = `
-      <div class="p-layer" data-k="0.079">
-        <svg viewBox="0 0 1920 960" preserveAspectRatio="xMidYMid slice">
-          ${frontStars}
-        </svg>
-      </div>`;
-
-    return skyLayer + arcadeLayer + starDustLayer;
-  }
-
-  const stageDark = document.getElementById('stageDark');
-  const stageLit = document.getElementById('stageLit');
-  const stageGlow = document.getElementById('stageGlow');
-  if (stageDark && stageLit) {
-    stageDark.innerHTML = buildBackdropSVG(false);
-    stageLit.innerHTML = buildBackdropSVG(true);
-  }
-
-  const heroEl = document.getElementById('hero');
-  const layers = document.querySelectorAll('.p-layer');
-  if (heroEl && stageLit) {
     let curX = 0.54, curY = 0.46;
     let tgtX = 0.54, tgtY = 0.46;
+    let prevX = curX, prevY = curY;
+    let pointerSpeed = 0;
+    let lastPointerMove = 0;
 
-    const applyLanternPos = (x, y) => {
-      const lx = `${(x * 100).toFixed(2)}%`;
-      const ly = `${(y * 100).toFixed(2)}%`;
-      stageLit.style.setProperty('--lx', lx);
-      stageLit.style.setProperty('--ly', ly);
-      if (stageGlow) {
-        stageGlow.style.setProperty('--lx', lx);
-        stageGlow.style.setProperty('--ly', ly);
-      }
+    // Pre-baked offscreen monochrome sprites -> zero per-frame gradient allocations
+    const makeOffscreen = (w, h, paint) => {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      paint(c.getContext('2d'), w, h);
+      return c;
+    };
+
+    const lanternSprite = makeOffscreen(256, 256, (g, w, h) => {
+      const grad = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+      grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+      grad.addColorStop(0.45, 'rgba(255, 255, 255, 0.34)');
+      grad.addColorStop(1, 'rgba(7, 7, 9, 0)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, w, h);
+    });
+
+    // Sleek dark obsidian fluted rib (matches original #050507 -> #0B0B0D -> #050507)
+    const glassBodyDark = makeOffscreen(64, 16, (g, w, h) => {
+      const grad = g.createLinearGradient(0, 0, w, 0);
+      grad.addColorStop(0, '#050507');
+      grad.addColorStop(0.55, '#0B0B0D');
+      grad.addColorStop(1, '#050507');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, w, h);
+    });
+
+    // Lit obsidian rib inside cursor lantern (#09090B -> #151519 -> #09090B)
+    const glassBodyLit = makeOffscreen(64, 16, (g, w, h) => {
+      const grad = g.createLinearGradient(0, 0, w, 0);
+      grad.addColorStop(0, '#09090B');
+      grad.addColorStop(0.55, '#16161B');
+      grad.addColorStop(1, '#09090B');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, w, h);
+    });
+
+    // Crisp monochrome 1px vertical specular hairline along the right edge of each glass rib
+    const edgeSprite = makeOffscreen(2, 256, (g, w, h) => {
+      const grad = g.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, 'rgba(255, 255, 255, 0.42)');
+      grad.addColorStop(0.45, 'rgba(255, 255, 255, 0.96)');
+      grad.addColorStop(0.88, 'rgba(255, 255, 255, 0.36)');
+      grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, w, h);
+    });
+
+    let seed = 13370811;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+
+    // Exact 24 columns over 136% span, sleek 26/80 center slats & 42/80 side slats (same glass bar size as original)
+    const BAR_COUNT = 24;
+    const glassBars = [];
+    for (let i = 0; i < BAR_COUNT; i++) {
+      const isCenter = i >= 8 && i <= 15;
+      glassBars.push({
+        wScale: isCenter ? 0.325 : 0.525,
+        baseAlpha: isCenter ? 0.44 : 0.62,
+        shimmerPhase: rand() * Math.PI * 2,
+        shimmerSpeed: 0.45 + rand() * 0.45,
+      });
+    }
+
+    // 3 parallax star layers strictly in crisp monochrome white / zinc-white
+    const createStar = (layer) => ({
+      x: rand(),
+      y: rand(),
+      layer,
+      depth: layer === 0 ? -0.28 : (layer === 1 ? 0.175 : 0.079),
+      r: layer === 0 ? (0.75 + rand() * 0.6) : (layer === 1 ? (0.9 + rand() * 0.55) : (0.95 + rand() * 0.6)),
+      isCross: layer === 2 ? rand() < 0.16 : false,
+      baseAlpha: layer === 0 ? (0.22 + rand() * 0.22) : (layer === 1 ? 0.34 : 0.40),
+      litAlpha: layer === 0 ? (0.64 + rand() * 0.24) : (layer === 1 ? (0.72 + rand() * 0.20) : 0.92),
+      twinklePhase: rand() * Math.PI * 2,
+      twinkleSpeed: 0.85 + rand() * 2.1,
+      morphPhase: rand() * Math.PI * 2,
+      morphSpeed: 0.45 + rand() * 1.1,
+      driftX: (rand() - 0.5) * (layer === 0 ? 0.0022 : layer === 1 ? 0.0038 : 0.0052),
+      driftY: -(0.0028 + rand() * (layer === 0 ? 0.0032 : layer === 1 ? 0.0054 : 0.0078)),
+      color: layer === 1 ? '#F4F4F5' : '#FFFFFF',
+      flareBoost: 0,
+    });
+
+    const stars = [];
+    for (let i = 0; i < 145; i++) stars.push(createStar(0));
+    for (let i = 0; i < 90; i++) stars.push(createStar(1));
+    for (let i = 0; i < 96; i++) stars.push(createStar(2));
+
+    const applyGlowVars = (x, y) => {
+      if (!stageGlow) return;
+      stageGlow.style.setProperty('--lx', `${(x * 100).toFixed(2)}%`);
+      stageGlow.style.setProperty('--ly', `${(y * 100).toFixed(2)}%`);
+    };
+
+    const resizeCanvas = () => {
+      const rect = heroEl.getBoundingClientRect();
+      width = Math.max(1, Math.round(rect.width || window.innerWidth));
+      height = Math.max(1, Math.round(rect.height || window.innerHeight));
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
     const updateTarget = (clientX, clientY) => {
@@ -2584,8 +2566,12 @@
       if (!rect.width || !rect.height) return;
       tgtX = Math.max(0.05, Math.min(0.95, (clientX - rect.left) / rect.width));
       tgtY = Math.max(0.08, Math.min(0.92, (clientY - rect.top) / rect.height));
+      lastPointerMove = performance.now();
       if (reduceMotion) {
-        applyLanternPos(tgtX, tgtY);
+        curX = tgtX;
+        curY = tgtY;
+        applyGlowVars(curX, curY);
+        drawFrame(0, 0);
       }
     };
 
@@ -2593,34 +2579,192 @@
       window.addEventListener('pointermove', (e) => updateTarget(e.clientX, e.clientY), { passive: true });
     }
 
-    let lastTime = performance.now();
-    const tick = (now) => {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
-      lastTime = now;
+    const drawStar = (s, sx, sy, alpha, radius, timeSec, nearFactor) => {
+      if (alpha <= 0.02) return;
+      const clampedAlpha = alpha > 1 ? 1 : alpha;
 
-      if (!finePointer && !reduceMotion) {
-        const p = now / 1000;
-        tgtX = 0.5 + 0.24 * Math.sin(p * 0.42);
-        tgtY = 0.48 + 0.16 * Math.sin(p * 0.74);
-      }
-
-      const alpha = reduceMotion ? 1 : 1 - Math.exp(-dt / 0.13);
-      curX += (tgtX - curX) * alpha;
-      curY += (tgtY - curY) * alpha;
-
-      applyLanternPos(curX, curY);
-
-      if (!reduceMotion) {
-        const normOffset = (curX - 0.5) * 260;
-        for (const layer of layers) {
-          const k = parseFloat(layer.dataset.k || '0');
-          layer.style.setProperty('--tx', `${(normOffset * k).toFixed(2)}px`);
-        }
-        requestAnimationFrame(tick);
+      if (s.isCross) {
+        const morph = 0.65 + 0.35 * Math.sin(timeSec * s.morphSpeed + s.morphPhase);
+        const arm = 2.6 + morph * 1.1 + nearFactor * 1.4;
+        ctx.globalAlpha = clampedAlpha;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.0;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(sx - arm, sy);
+        ctx.lineTo(sx + arm, sy);
+        ctx.moveTo(sx, sy - arm);
+        ctx.lineTo(sx, sy + arm);
+        ctx.stroke();
+      } else {
+        ctx.globalAlpha = clampedAlpha;
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(sx, sy, radius, 0, Math.PI * 2);
+        ctx.fill();
       }
     };
+
+    const drawGlassBars = (timeSec, pOffsetX) => {
+      const spanW = width * 1.36;
+      const startX = -width * 0.18;
+      const cellW = spanW / BAR_COUNT;
+      const cursorPxX = curX * width;
+      const barParallaxX = pOffsetX * 0.175;
+      const sweepU = ((timeSec * 0.075) % 1.4) - 0.2;
+      const lanternR = 380;
+
+      for (let i = 0; i < BAR_COUNT; i++) {
+        const bar = glassBars[i];
+        const barCenterFrac = (i + 0.5) / BAR_COUNT;
+        const barW = cellW * bar.wScale;
+        const bx = startX + i * cellW + barParallaxX;
+        const centerX = bx + barW * 0.5;
+
+        const distPx = Math.abs(centerX - cursorPxX);
+        const inf = Math.max(0, 1 - distPx / lanternR);
+        const litSmooth = inf * inf * (3 - 2 * inf);
+        const ambientSweep = Math.max(0, 1 - Math.abs(barCenterFrac - sweepU) / 0.14);
+        const pulse = 0.5 + 0.5 * Math.sin(timeSec * bar.shimmerSpeed + bar.shimmerPhase);
+
+        // Resting dark obsidian slat + smooth lit obsidian reveal inside cursor lantern
+        ctx.globalAlpha = bar.baseAlpha;
+        ctx.drawImage(glassBodyDark, bx, 0, barW, height);
+
+        const litBodyA = bar.baseAlpha * (litSmooth * 0.92 + ambientSweep * 0.16);
+        if (litBodyA > 0.01) {
+          ctx.globalAlpha = Math.min(0.75, litBodyA);
+          ctx.drawImage(glassBodyLit, bx, 0, barW, height);
+        }
+
+        // Subtle crisp white 1px hairline border on bar right edge (0.025 resting -> up to 0.125 lit)
+        const edgeA = 0.025 + litSmooth * 0.095 + ambientSweep * 0.02 + pulse * 0.008;
+        ctx.globalAlpha = Math.min(0.16, edgeA);
+        ctx.drawImage(edgeSprite, bx + barW, 0, 1, height);
+      }
+    };
+
+    const drawFrame = (timeSec, dt) => {
+      ctx.globalAlpha = 1;
+      ctx.clearRect(0, 0, width, height);
+
+      const pOffsetX = (curX - 0.5) * 260;
+      const pOffsetY = (curY - 0.5) * 76;
+      const cursorPxX = curX * width;
+      const cursorPxY = curY * height;
+      const lanternR = 380;
+
+      // Layer 0: Back sky tiny twinkling & drifting stars
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        if (!reduceMotion && dt > 0) {
+          s.x = (s.x + s.driftX * dt + 1) % 1;
+          s.y = (s.y + s.driftY * dt + 1) % 1;
+        }
+        if (s.layer !== 0) continue;
+
+        const sx = ((s.x * width + pOffsetX * s.depth) % width + width) % width;
+        const sy = ((s.y * height + pOffsetY * (s.depth * 0.5)) % height + height) % height;
+        const dist = Math.hypot(sx - cursorPxX, sy - cursorPxY);
+        const inf = Math.max(0, 1 - dist / lanternR);
+        const litSmooth = inf * inf * (3 - 2 * inf);
+        const tw = 0.58 + 0.42 * Math.sin(timeSec * s.twinkleSpeed + s.twinklePhase);
+        const alpha = (s.baseAlpha + (s.litAlpha - s.baseAlpha) * litSmooth) * tw;
+        const radius = s.r * (0.86 + tw * 0.24 + litSmooth * 0.16);
+        drawStar(s, sx, sy, alpha, radius, timeSec, litSmooth);
+      }
+
+      // Layer 1A: Sleek monochrome vertical fluted glass bars moving with parallax
+      drawGlassBars(timeSec, pOffsetX);
+
+      // Subtle monochrome radial lantern cone
+      const coneR = 400;
+      const velocityBoost = Math.min(0.03, pointerSpeed * 0.02);
+      ctx.globalAlpha = 0.045 + velocityBoost;
+      ctx.drawImage(lanternSprite, cursorPxX - coneR, cursorPxY - coneR, coneR * 2, coneR * 2);
+
+      // Layers 1B & 2: Mid & front crisp twinkling/changing stars synced with parallax + lantern
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        if (s.layer === 0) continue;
+
+        const sx = ((s.x * width + pOffsetX * s.depth) % width + width) % width;
+        const sy = ((s.y * height + pOffsetY * (s.depth * 0.65)) % height + height) % height;
+        const dist = Math.hypot(sx - cursorPxX, sy - cursorPxY);
+        const inf = Math.max(0, 1 - dist / lanternR);
+        const litSmooth = inf * inf * (3 - 2 * inf);
+
+        if (litSmooth > 0.25) {
+          s.flareBoost = Math.min(1, s.flareBoost + (litSmooth + pointerSpeed * 0.45) * dt * 3.0);
+        } else {
+          s.flareBoost = Math.max(0, s.flareBoost - dt * 0.9);
+        }
+
+        const tw = 0.54 + 0.46 * Math.sin(timeSec * s.twinkleSpeed + s.twinklePhase);
+        const excite = Math.max(litSmooth, s.flareBoost * 0.65);
+        const alpha = (s.baseAlpha + (s.litAlpha - s.baseAlpha) * excite) * tw;
+        const radius = s.r * (0.86 + tw * 0.26 + excite * 0.2);
+        drawStar(s, sx, sy, alpha, radius, timeSec, excite);
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    resizeCanvas();
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      if (reduceMotion) drawFrame(0, 0);
+    }, { passive: true });
+
+    if ('IntersectionObserver' in window) {
+      const heroObs = new IntersectionObserver((entries) => {
+        heroVisible = entries[0]?.isIntersecting ?? true;
+      }, { threshold: 0.01 });
+      heroObs.observe(heroEl);
+    }
+
+    if (reduceMotion) {
+      applyGlowVars(curX, curY);
+      drawFrame(0, 0);
+      return;
+    }
+
+    let lastTime = performance.now();
+    const tick = (now) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+      const timeSec = now / 1000;
+
+      const idleSec = (now - lastPointerMove) / 1000;
+      if (!finePointer) {
+        tgtX = 0.50 + 0.24 * Math.sin(timeSec * 0.42);
+        tgtY = 0.48 + 0.16 * Math.sin(timeSec * 0.74);
+      } else if (lastPointerMove === 0 || idleSec > 3.2) {
+        const blend = lastPointerMove === 0 ? 1 : Math.min(1, (idleSec - 3.2) * 0.25);
+        const anchorX = lastPointerMove === 0 ? 0.54 : tgtX;
+        const anchorY = lastPointerMove === 0 ? 0.46 : tgtY;
+        const driftX = anchorX + Math.sin(timeSec * 0.45) * 0.055 * blend;
+        const driftY = anchorY + Math.cos(timeSec * 0.34) * 0.036 * blend;
+        curX += (driftX - curX) * (1 - Math.exp(-dt / 0.18));
+        curY += (driftY - curY) * (1 - Math.exp(-dt / 0.18));
+      } else {
+        const alpha = 1 - Math.exp(-dt / 0.13);
+        curX += (tgtX - curX) * alpha;
+        curY += (tgtY - curY) * alpha;
+      }
+
+      const instSpeed = Math.hypot(curX - prevX, curY - prevY) / dt;
+      pointerSpeed += (Math.min(1.5, instSpeed * 1.4) - pointerSpeed) * (1 - Math.exp(-dt / 0.14));
+      prevX = curX;
+      prevY = curY;
+
+      if (heroVisible) {
+        applyGlowVars(curX, curY);
+        drawFrame(timeSec, dt);
+      }
+      requestAnimationFrame(tick);
+    };
     requestAnimationFrame(tick);
-  }
+  })();
 
   /* ── 2. Scroll-Scrubbed Video Background (#features through #faq) ─────────── */
   (() => {
@@ -2722,10 +2866,13 @@
       }
     }
 
+    let scrubRaf = 0;
     const renderFrame = () => {
+      scrubRaf = 0;
       target = getStageProgress();
-      smooth = reduceMotion ? target : smooth + (target - smooth) * 0.12;
-      if (Math.abs(target - smooth) < 0.0005) smooth = target;
+      smooth = reduceMotion ? target : smooth + (target - smooth) * 0.14;
+      const settled = Math.abs(target - smooth) < 0.0005;
+      if (settled) smooth = target;
 
       if (frames.length) {
         const idx = Math.min(frames.length - 1, Math.max(0, Math.round(smooth * (frames.length - 1))));
@@ -2740,17 +2887,27 @@
         }
       }
 
-      requestAnimationFrame(renderFrame);
+      if (!settled) {
+        scrubRaf = requestAnimationFrame(renderFrame);
+      }
+    };
+
+    const kickScrub = () => {
+      if (!scrubRaf) scrubRaf = requestAnimationFrame(renderFrame);
     };
 
     resize();
-    window.addEventListener('resize', resize);
+    window.addEventListener('resize', () => { resize(); kickScrub(); }, { passive: true });
+    if (lenis) lenis.on('scroll', kickScrub);
+    window.addEventListener('scroll', kickScrub, { passive: true });
+
     video.muted = true;
     video.playsInline = true;
     video.play().then(() => video.pause()).catch(() => {});
 
     const onReady = async () => {
       root.classList.add('has-video');
+      kickScrub();
       await new Promise((r) => setTimeout(r, 200));
       try {
         const cached = await buildFrameCache();
@@ -2758,6 +2915,7 @@
           frames = cached;
           lastIndex = -1;
           root.classList.add('has-frames');
+          kickScrub();
         }
       } catch {
         /* Fallback to direct video seeking cleanly */
@@ -2770,11 +2928,12 @@
       video.addEventListener('loadeddata', onReady, { once: true });
     }
 
-    requestAnimationFrame(renderFrame);
+    kickScrub();
   })();
 
   /* ── 3. Topbar, Scroll Progress, Kinetic Wrappers & Reveal Choreography ────── */
   const topbar = document.getElementById('topbar');
+  const heroEl = document.getElementById('hero');
   const heroCopyEl = document.querySelector('.hero-copy');
   const clientShellEl = document.getElementById('clientPreview');
   const navSectionLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
@@ -2788,7 +2947,7 @@
     const secondaryText = subSpan?.textContent?.trim() || 'EXTERNAL';
     heroTitleEl.innerHTML =
       `<span class="clip-mask"><span class="clip-line" style="--i:0">${primaryText}</span></span>` +
-      `<span class="clip-mask"><span class="clip-line" style="--i:1"><span>${secondaryText}</span></span></span>`;
+      `<span class="clip-mask"><span class="clip-line" style="--i:1"><span class="hero-title-sub">${secondaryText}</span></span></span>`;
   }
 
   document.querySelectorAll('.hero-copy > :not(.hero-title)').forEach((el, idx) => {
@@ -2848,13 +3007,28 @@
       clientShellEl?.style.setProperty('--hero-exit', heroExit.toFixed(4));
     }
 
+    if (scrollPos > 8) {
+      document.documentElement.classList.add('hero-settled');
+    }
+
+    const vh = window.innerHeight || 900;
+    const focusY = Math.min(280, Math.round(vh * 0.36));
     let currentId = '';
-    for (const link of navSectionLinks) {
-      const target = document.querySelector(link.getAttribute('href'));
-      if (target && target.getBoundingClientRect().top <= 160) {
-        currentId = target.id;
+
+    if (maxScroll > 64 && scrollPos >= maxScroll - 32 && navSectionLinks.length) {
+      const lastHref = navSectionLinks[navSectionLinks.length - 1]?.getAttribute('href') || '';
+      if (lastHref.startsWith('#')) {
+        currentId = lastHref.slice(1);
+      }
+    } else {
+      for (const link of navSectionLinks) {
+        const target = document.querySelector(link.getAttribute('href'));
+        if (target && target.getBoundingClientRect().top <= focusY) {
+          currentId = target.id;
+        }
       }
     }
+
     for (const link of navSectionLinks) {
       link.classList.toggle('is-active', Boolean(currentId) && link.getAttribute('href') === `#${currentId}`);
     }
@@ -2864,7 +3038,9 @@
     lenis.on('scroll', ({ scroll }) => syncScrollChoreography(scroll));
   }
   window.addEventListener('scroll', () => syncScrollChoreography(window.scrollY), { passive: true });
+  window.addEventListener('resize', () => syncScrollChoreography(window.scrollY), { passive: true });
   syncScrollChoreography(window.scrollY);
+  setTimeout(() => document.documentElement.classList.add('hero-settled'), 1600);
 
   const reveals = document.querySelectorAll('[data-reveal]');
   const revealNowIfVisible = () => {
