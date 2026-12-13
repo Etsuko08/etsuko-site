@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ETSUKO — External Precision for Windows</title>
-<meta name="description" content="Etsuko External v1.0.23 for Windows. Direct DX11 overlay rendering, velocity-predicted Silent Aim, ClientVersion-gated Fast Flags, and automated offset recovery.">
+<meta name="description" content="Etsuko External v1.0.24 for Windows. Direct DX11 overlay rendering, velocity-predicted Silent Aim, ClientVersion-gated Fast Flags, and automated offset recovery.">
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1734,7 +1734,7 @@
         <div class="hero-copy">
           <div class="release-chip">
             <span class="release-dot"></span>
-            <span>Official Release · v1.0.23</span>
+            <span>Official Release · v1.0.24</span>
           </div>
 
           <h2 class="hero-title">
@@ -1778,7 +1778,7 @@
             </div>
             <div class="client-caption">
               <img src="logo.png" alt="" aria-hidden="true">
-              <span>ETSUKO EXTERNAL v1.0.23</span>
+              <span>ETSUKO EXTERNAL v1.0.24</span>
             </div>
             <div class="client-win-controls">
               <button type="button" class="sfx-icon-btn" id="sfxBtn" aria-pressed="true" aria-label="Toggle UI click sound" title="Toggle UI click sound">
@@ -1998,7 +1998,7 @@
               <div class="ui-group">
                 <div class="ui-group-head">
                   <span>Build Manifest</span>
-                  <span>v1.0.23</span>
+                  <span>v1.0.24</span>
                 </div>
                 <div class="ui-row">
                   <span class="ui-row-title">Memory API</span>
@@ -2186,10 +2186,27 @@
             <article class="changelog-item">
               <div class="cl-ver">
                 <div class="cl-tag">
-                  <span>v1.0.23</span>
+                  <span>v1.0.24</span>
                   <span class="cl-badge">Latest</span>
                 </div>
                 <span class="cl-date">Current Installer</span>
+              </div>
+              <ul class="cl-notes">
+                <li>Soru is dash-proof now: a fall can no longer pass for a Flash Step, so the skill stops firing in mid-air when R did nothing.</li>
+                <li>Two-key skill combos retry the second key until the game actually accepts it, so a fast combo no longer drops the second skill. The gap is 150 ms by default and click-to-type.</li>
+                <li>The R-Spam bind is now labelled <strong>R Spam Key</strong>; R stays reserved for Soru.</li>
+                <li>Orange is the new default accent. Existing installs are moved to it once, and the picker still lets you change it.</li>
+                <li>The expired-license notice is a labelled pill at the bottom of the window instead of covering the search bar, and deleting a skill chip no longer leaves an empty box behind.</li>
+                <li>No key changes - existing licenses keep working.</li>
+              </ul>
+            </article>
+
+            <article class="changelog-item">
+              <div class="cl-ver">
+                <div class="cl-tag">
+                  <span>v1.0.23</span>
+                </div>
+                <span class="cl-date">Previous Build</span>
               </div>
               <ul class="cl-notes">
                 <li>Rebuilt the engine as a separate protected core module: without a valid key the launcher has no features at all, and patching the launcher cannot unlock them.</li>
@@ -2346,7 +2363,7 @@
                   </div>
                   <div class="dl-spec">
                     <div class="dl-spec-k">Version</div>
-                    <div class="dl-spec-v">v1.0.23</div>
+                    <div class="dl-spec-v">v1.0.24</div>
                   </div>
                   <div class="dl-spec">
                     <div class="dl-spec-k">File Size</div>
@@ -2359,14 +2376,14 @@
                 </div>
 
                 <div class="hash-box" style="margin-bottom: 20px;">
-                  <span class="hash-val" id="shaText" title="SHA-256 Checksum">SHA256: 722292dde9bd3a78515b7a68e5ee5c523e4bfccf9a39d57925670804a55cab5f</span>
+                  <span class="hash-val" id="shaText" title="SHA-256 Checksum">SHA256: 28d9703dc83a3fd6f382f0920a467f6400d6565f9b4752d60b16225738488634</span>
                   <button type="button" class="copy-btn" id="copyHashBtn">Copy SHA256</button>
                 </div>
               </div>
 
               <div class="hero-cta-row" style="margin-bottom: 0;">
                 <a class="btn-primary" href="setup/EtsukoSetup.exe" download>
-                  <span>Download Etsuko v1.0.23</span>
+                  <span>Download Etsuko v1.0.24</span>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
                   </svg>
@@ -2459,7 +2476,7 @@
   <footer class="footer">
     <div class="container footer-inner">
       <div>
-        <span>ETSUKO EXTERNAL · v1.0.23</span>
+        <span>ETSUKO EXTERNAL · v1.0.24</span>
         <p style="font-size:12px;color:var(--text-muted);margin-top:4px">Not affiliated with Roblox Corporation. Use at your own discretion.</p>
       </div>
       <div class="footer-links">
@@ -3327,7 +3344,7 @@
 
   /* ── 6. Copy SHA-256 Checksum ─────────────────────────────────────────────── */
   const copyBtn = document.getElementById('copyHashBtn');
-  const fullHash = '722292dde9bd3a78515b7a68e5ee5c523e4bfccf9a39d57925670804a55cab5f';
+  const fullHash = '28d9703dc83a3fd6f382f0920a467f6400d6565f9b4752d60b16225738488634';
   copyBtn?.addEventListener('click', async () => {
     let copied = false;
     try {
