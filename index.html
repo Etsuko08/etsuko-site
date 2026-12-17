@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ETSUKO — External Precision for Windows</title>
-<meta name="description" content="Etsuko External v1.0.29 for Windows. Direct DX11 overlay rendering, velocity-predicted Silent Aim, ClientVersion-gated Fast Flags, and automated offset recovery.">
+<meta name="description" content="Etsuko External v1.0.30 for Windows. Direct DX11 overlay rendering, velocity-predicted Silent Aim, ClientVersion-gated Fast Flags, and automated offset recovery.">
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1734,7 +1734,7 @@
         <div class="hero-copy">
           <div class="release-chip">
             <span class="release-dot"></span>
-            <span>Official Release · v1.0.29</span>
+            <span>Official Release · v1.0.30</span>
           </div>
 
           <h2 class="hero-title">
@@ -1778,7 +1778,7 @@
             </div>
             <div class="client-caption">
               <img src="logo.png" alt="" aria-hidden="true">
-              <span>ETSUKO EXTERNAL v1.0.29</span>
+              <span>ETSUKO EXTERNAL v1.0.30</span>
             </div>
             <div class="client-win-controls">
               <button type="button" class="sfx-icon-btn" id="sfxBtn" aria-pressed="true" aria-label="Toggle UI click sound" title="Toggle UI click sound">
@@ -1998,7 +1998,7 @@
               <div class="ui-group">
                 <div class="ui-group-head">
                   <span>Build Manifest</span>
-                  <span>v1.0.29</span>
+                  <span>v1.0.30</span>
                 </div>
                 <div class="ui-row">
                   <span class="ui-row-title">Memory API</span>
@@ -2128,11 +2128,11 @@
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                 </div>
                 <h3>Compact Binary Footprint</h3>
-                <p>Ships as a single 4.8 MB Windows installer without external runtime bloat, keeping CPU overhead minimal during long sessions.</p>
+                <p>Ships as a single 6.0 MB Windows installer without external runtime bloat, keeping CPU overhead minimal during long sessions.</p>
               </div>
               <div class="feature-spec">
                 <span>Installer</span>
-                <span>4.8 MB x64</span>
+                <span>6.0 MB x64</span>
               </div>
             </article>
           </div>
@@ -2186,10 +2186,24 @@
             <article class="changelog-item">
               <div class="cl-ver">
                 <div class="cl-tag">
-                  <span>v1.0.29</span>
+                  <span>v1.0.30</span>
                   <span class="cl-badge">Latest</span>
                 </div>
                 <span class="cl-date">Current Installer</span>
+              </div>
+              <ul class="cl-notes">
+                <li>Fast Flags work out of the box: the installer now ships the baked flag table for the current Roblox client, so fresh installs and reinstalls have the full list immediately without depending on community mirrors. Exact-version network tables still refresh and cache, and stale tables fall back read-only instead of blocking the tab.</li>
+                <li>New Auto Combos tab: create, save and share multi-step key combos as EK1 codes. Combos run on a dedicated sub-millisecond scheduler with optional frame pacing, hold or once triggers, micro-jitter, target prediction and a Stop All button.</li>
+                <li>Soru upgrades: missed casts after a fast direction change are fixed with a clearer motion check (one solid horizontal step or vertical spike), and two-key skill chips now have a Delay setting from 1 to 500 ms (default 1 ms) where the second key waits for the first key to release.</li>
+                <li>Revoked licenses return straight to the key gate so you can paste a replacement key immediately; expired sessions keep running until the next launch. No key changes - existing licenses keep working.</li>
+              </ul>
+            </article>
+            <article class="changelog-item">
+              <div class="cl-ver">
+                <div class="cl-tag">
+                  <span>v1.0.29</span>
+                </div>
+                <span class="cl-date">Previous Build</span>
               </div>
               <ul class="cl-notes">
                 <li>Support for the new Roblox client (version-dd5930ab). Every offset in the engine was rebaked from two independent dumps and cross-checked field by field - world, camera, players, humanoid health and walkspeed, animations, gravity and the task scheduler all re-verified against each other with zero disagreements.</li>
@@ -2437,11 +2451,11 @@
                   </div>
                   <div class="dl-spec">
                     <div class="dl-spec-k">Version</div>
-                    <div class="dl-spec-v">v1.0.29</div>
+                    <div class="dl-spec-v">v1.0.30</div>
                   </div>
                   <div class="dl-spec">
                     <div class="dl-spec-k">File Size</div>
-                    <div class="dl-spec-v">4.8 MB</div>
+                    <div class="dl-spec-v">6.0 MB</div>
                   </div>
                   <div class="dl-spec">
                     <div class="dl-spec-k">Target OS</div>
@@ -2450,14 +2464,14 @@
                 </div>
 
                 <div class="hash-box" style="margin-bottom: 20px;">
-                  <span class="hash-val" id="shaText" title="SHA-256 Checksum">SHA256: b9d60fe162d76c031903efeaa7a29e4b4dd78628ed7b7ecaa2bb771a0b8e1228</span>
+                  <span class="hash-val" id="shaText" title="SHA-256 Checksum">SHA256: 6a7d8b4d5a96509d1089a669094c6e8e4af1affeadf404ca5b72fdb12dbf60ab</span>
                   <button type="button" class="copy-btn" id="copyHashBtn">Copy SHA256</button>
                 </div>
               </div>
 
               <div class="hero-cta-row" style="margin-bottom: 0;">
                 <a class="btn-primary" href="setup/EtsukoSetup.exe" download>
-                  <span>Download Etsuko v1.0.29</span>
+                  <span>Download Etsuko v1.0.30</span>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
                   </svg>
@@ -2550,7 +2564,7 @@
   <footer class="footer">
     <div class="container footer-inner">
       <div>
-        <span>ETSUKO EXTERNAL · v1.0.29</span>
+        <span>ETSUKO EXTERNAL · v1.0.30</span>
         <p style="font-size:12px;color:var(--text-muted);margin-top:4px">Not affiliated with Roblox Corporation. Use at your own discretion.</p>
       </div>
       <div class="footer-links">
@@ -3418,7 +3432,7 @@
 
   /* ── 6. Copy SHA-256 Checksum ─────────────────────────────────────────────── */
   const copyBtn = document.getElementById('copyHashBtn');
-  const fullHash = 'b9d60fe162d76c031903efeaa7a29e4b4dd78628ed7b7ecaa2bb771a0b8e1228';
+  const fullHash = '6a7d8b4d5a96509d1089a669094c6e8e4af1affeadf404ca5b72fdb12dbf60ab';
   copyBtn?.addEventListener('click', async () => {
     let copied = false;
     try {
