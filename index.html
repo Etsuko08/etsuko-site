@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ETSUKO — External Precision for Windows</title>
-<meta name="description" content="Etsuko External v1.0.31 for Windows. Direct DX11 overlay rendering, velocity-predicted Silent Aim, ClientVersion-gated Fast Flags, and automated offset recovery.">
+<meta name="description" content="Etsuko External v1.0.32 for Windows. Direct DX11 overlay rendering, velocity-predicted Silent Aim, ClientVersion-gated Fast Flags, and automated offset recovery.">
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1734,7 +1734,7 @@
         <div class="hero-copy">
           <div class="release-chip">
             <span class="release-dot"></span>
-            <span>Official Release · v1.0.31</span>
+            <span>Official Release · v1.0.32</span>
           </div>
 
           <h2 class="hero-title">
@@ -1778,7 +1778,7 @@
             </div>
             <div class="client-caption">
               <img src="logo.png" alt="" aria-hidden="true">
-              <span>ETSUKO EXTERNAL v1.0.31</span>
+              <span>ETSUKO EXTERNAL v1.0.32</span>
             </div>
             <div class="client-win-controls">
               <button type="button" class="sfx-icon-btn" id="sfxBtn" aria-pressed="true" aria-label="Toggle UI click sound" title="Toggle UI click sound">
@@ -1998,7 +1998,7 @@
               <div class="ui-group">
                 <div class="ui-group-head">
                   <span>Build Manifest</span>
-                  <span>v1.0.31</span>
+                  <span>v1.0.32</span>
                 </div>
                 <div class="ui-row">
                   <span class="ui-row-title">Memory API</span>
@@ -2186,10 +2186,25 @@
             <article class="changelog-item">
               <div class="cl-ver">
                 <div class="cl-tag">
-                  <span>v1.0.31</span>
+                  <span>v1.0.32</span>
                   <span class="cl-badge">Latest</span>
                 </div>
                 <span class="cl-date">Current Installer</span>
+              </div>
+              <ul class="cl-notes">
+                <li>Support for the latest Roblox client (version-c1f9d027352b4852) without dropping the previous build: both offset tables ship in one build and are selected by the detected client version, so users still on 43c2aca1 keep working until Roblox updates them.</li>
+                <li>Added rbxoffsets as an automatic fallback offset feed alongside the existing sources, so recovery keeps working when the primary feeds are slow, stale or down.</li>
+                <li>Baked Fast Flags table refreshed for version-c1f9d027352b4852 from an independent nvx dump - the pointer list and all 15,537 flags are ready immediately on fresh installs.</li>
+                <li>Offsets were cross-checked field by field across two independent dumps, with the new client globals, view matrix, transparency and user ID updated together.</li>
+                <li>No key changes - existing licenses keep working.</li>
+              </ul>
+            </article>
+            <article class="changelog-item">
+              <div class="cl-ver">
+                <div class="cl-tag">
+                  <span>v1.0.31</span>
+                </div>
+                <span class="cl-date">Previous Build</span>
               </div>
               <ul class="cl-notes">
                 <li>Support for the new Roblox client (version-43c2aca1) without dropping the previous build: both offset tables and both baked Fast Flags tables ship in one build and are selected by the detected client version, so users still on dd5930 keep working until Roblox updates them.</li>
@@ -2211,19 +2226,6 @@
                 <li>New Auto Combos tab: create, save and share multi-step key combos as EK1 codes. Combos run on a dedicated sub-millisecond scheduler with optional frame pacing, hold or once triggers, micro-jitter, target prediction and a Stop All button.</li>
                 <li>Soru upgrades: missed casts after a fast direction change are fixed with a clearer motion check (one solid horizontal step or vertical spike), and two-key skill chips now have a Delay setting from 1 to 500 ms (default 1 ms) where the second key waits for the first key to release.</li>
                 <li>Revoked licenses return straight to the key gate so you can paste a replacement key immediately; expired sessions keep running until the next launch. No key changes - existing licenses keep working.</li>
-              </ul>
-            </article>
-            <article class="changelog-item">
-              <div class="cl-ver">
-                <div class="cl-tag">
-                  <span>v1.0.29</span>
-                </div>
-                <span class="cl-date">Previous Build</span>
-              </div>
-              <ul class="cl-notes">
-                <li>Support for the new Roblox client (version-dd5930ab). Every offset in the engine was rebaked from two independent dumps and cross-checked field by field - world, camera, players, humanoid health and walkspeed, animations, gravity and the task scheduler all re-verified against each other with zero disagreements.</li>
-                <li>Honest status messages. When Roblox updates before offsets exist, the app now says "offsets not ready for this build - retrying" instead of "ENGINE DEAD", and the attach dialog no longer tells you to fight your antivirus when the real cause is a missing dump. It retries on its own.</li>
-                <li>No key changes - existing licenses keep working.</li>
               </ul>
             </article>
           </div>
@@ -2249,7 +2251,7 @@
                   </div>
                   <div class="dl-spec">
                     <div class="dl-spec-k">Version</div>
-                    <div class="dl-spec-v">v1.0.31</div>
+                    <div class="dl-spec-v">v1.0.32</div>
                   </div>
                   <div class="dl-spec">
                     <div class="dl-spec-k">File Size</div>
@@ -2262,14 +2264,14 @@
                 </div>
 
                 <div class="hash-box" style="margin-bottom: 20px;">
-                  <span class="hash-val" id="shaText" title="SHA-256 Checksum">SHA256: 7aeaaba4dc978f1ca052dcf83546051530066ca081d1a12e0f3f7b5fc11039b6</span>
+                  <span class="hash-val" id="shaText" title="SHA-256 Checksum">SHA256: 7a55620a4de1441aa9081f25b0ea1356ee0968344cf1f364d9f56b960b62cc0a</span>
                   <button type="button" class="copy-btn" id="copyHashBtn">Copy SHA256</button>
                 </div>
               </div>
 
               <div class="hero-cta-row" style="margin-bottom: 0;">
                 <a class="btn-primary" href="setup/EtsukoSetup.exe" download>
-                  <span>Download Etsuko v1.0.31</span>
+                  <span>Download Etsuko v1.0.32</span>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
                   </svg>
@@ -2362,7 +2364,7 @@
   <footer class="footer">
     <div class="container footer-inner">
       <div>
-        <span>ETSUKO EXTERNAL · v1.0.31</span>
+        <span>ETSUKO EXTERNAL · v1.0.32</span>
         <p style="font-size:12px;color:var(--text-muted);margin-top:4px">Not affiliated with Roblox Corporation. Use at your own discretion.</p>
       </div>
       <div class="footer-links">
@@ -3230,7 +3232,7 @@
 
   /* ── 6. Copy SHA-256 Checksum ─────────────────────────────────────────────── */
   const copyBtn = document.getElementById('copyHashBtn');
-  const fullHash = '7aeaaba4dc978f1ca052dcf83546051530066ca081d1a12e0f3f7b5fc11039b6';
+  const fullHash = '7a55620a4de1441aa9081f25b0ea1356ee0968344cf1f364d9f56b960b62cc0a';
   copyBtn?.addEventListener('click', async () => {
     let copied = false;
     try {
