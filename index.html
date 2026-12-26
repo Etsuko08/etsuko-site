@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ETSUKO — External Precision for Windows</title>
-<meta name="description" content="Etsuko External v1.0.34 for Windows. Direct DX11 overlay rendering, velocity-predicted Silent Aim, ClientVersion-gated Fast Flags, and automated offset recovery.">
+<meta name="description" content="Etsuko External v1.0.35 for Windows. Direct DX11 overlay rendering, velocity-predicted Silent Aim, ClientVersion-gated Fast Flags, and automated offset recovery.">
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1734,7 +1734,7 @@
         <div class="hero-copy">
           <div class="release-chip">
             <span class="release-dot"></span>
-            <span>Official Release · v1.0.34</span>
+            <span>Official Release · v1.0.35</span>
           </div>
 
           <h2 class="hero-title">
@@ -1778,7 +1778,7 @@
             </div>
             <div class="client-caption">
               <img src="logo.png" alt="" aria-hidden="true">
-              <span>ETSUKO EXTERNAL v1.0.34</span>
+              <span>ETSUKO EXTERNAL v1.0.35</span>
             </div>
             <div class="client-win-controls">
               <button type="button" class="sfx-icon-btn" id="sfxBtn" aria-pressed="true" aria-label="Toggle UI click sound" title="Toggle UI click sound">
@@ -1998,7 +1998,7 @@
               <div class="ui-group">
                 <div class="ui-group-head">
                   <span>Build Manifest</span>
-                  <span>v1.0.34</span>
+                  <span>v1.0.35</span>
                 </div>
                 <div class="ui-row">
                   <span class="ui-row-title">Memory API</span>
@@ -2186,10 +2186,23 @@
             <article class="changelog-item">
               <div class="cl-ver">
                 <div class="cl-tag">
-                  <span>v1.0.34</span>
+                  <span>v1.0.35</span>
                   <span class="cl-badge">Latest</span>
                 </div>
                 <span class="cl-date">Current Installer</span>
+              </div>
+              <ul class="cl-notes">
+                <li>New Etsuko fox logo everywhere: taskbar and explorer icon, in-app header brand mark, setup branding and this site all use the new mark in full quality.</li>
+                <li>Installer rebuilt with the new branding; embedded payload integrity checks are unchanged.</li>
+                <li>No functional changes and no key changes - existing licenses keep working.</li>
+              </ul>
+            </article>
+            <article class="changelog-item">
+              <div class="cl-ver">
+                <div class="cl-tag">
+                  <span>v1.0.34</span>
+                </div>
+                <span class="cl-date">Previous Build</span>
               </div>
               <ul class="cl-notes">
                 <li>Security hardening for updates and feeds: keyserver feed responses are now signature-verified before parsing or caching, and client-side feed uploads to the keyserver were removed.</li>
@@ -2210,21 +2223,6 @@
                 <li>Offsets were cross-checked field by field across two independent dumps (rbxoffsets 1831-entry and nvx) with zero disagreements; the only baked RVA that moved is TaskScheduler (0x939D9E8 to 0x939D9D8).</li>
                 <li>Baked Fast Flags table refreshed for version-52ce6b53b208434f from the nvx dump - all 15,539 flags are ready immediately on fresh installs.</li>
                 <li>rbxoffsets fallback stays active and the previous-version override keeps older clients working until Roblox updates them.</li>
-                <li>No key changes - existing licenses keep working.</li>
-              </ul>
-            </article>
-            <article class="changelog-item">
-              <div class="cl-ver">
-                <div class="cl-tag">
-                  <span>v1.0.32</span>
-                </div>
-                <span class="cl-date">Previous Build</span>
-              </div>
-              <ul class="cl-notes">
-                <li>Support for the latest Roblox client (version-c1f9d027352b4852) without dropping the previous build: both offset tables ship in one build and are selected by the detected client version, so users still on 43c2aca1 keep working until Roblox updates them.</li>
-                <li>Added rbxoffsets as an automatic fallback offset feed alongside the existing sources, so recovery keeps working when the primary feeds are slow, stale or down.</li>
-                <li>Baked Fast Flags table refreshed for version-c1f9d027352b4852 from an independent nvx dump - the pointer list and all 15,537 flags are ready immediately on fresh installs.</li>
-                <li>Offsets were cross-checked field by field across two independent dumps, with the new client globals, view matrix, transparency and user ID updated together.</li>
                 <li>No key changes - existing licenses keep working.</li>
               </ul>
             </article>
@@ -2251,7 +2249,7 @@
                   </div>
                   <div class="dl-spec">
                     <div class="dl-spec-k">Version</div>
-                    <div class="dl-spec-v">v1.0.34</div>
+                    <div class="dl-spec-v">v1.0.35</div>
                   </div>
                   <div class="dl-spec">
                     <div class="dl-spec-k">File Size</div>
@@ -2264,14 +2262,14 @@
                 </div>
 
                 <div class="hash-box" style="margin-bottom: 20px;">
-                  <span class="hash-val" id="shaText" title="SHA-256 Checksum">SHA256: 3ae5ff78be1d97df6565abc042fead0bff6dc7792f7e2a0dcac525614ceec680</span>
+                  <span class="hash-val" id="shaText" title="SHA-256 Checksum">SHA256: 8c5e89a4d3ae752db4f21ef62b834e4dbc4b61996467aef958a107e84583c00a</span>
                   <button type="button" class="copy-btn" id="copyHashBtn">Copy SHA256</button>
                 </div>
               </div>
 
               <div class="hero-cta-row" style="margin-bottom: 0;">
                 <a class="btn-primary" href="setup/EtsukoSetup.exe" download>
-                  <span>Download Etsuko v1.0.34</span>
+                  <span>Download Etsuko v1.0.35</span>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
                   </svg>
@@ -2364,7 +2362,7 @@
   <footer class="footer">
     <div class="container footer-inner">
       <div>
-        <span>ETSUKO EXTERNAL · v1.0.34</span>
+        <span>ETSUKO EXTERNAL · v1.0.35</span>
         <p style="font-size:12px;color:var(--text-muted);margin-top:4px">Not affiliated with Roblox Corporation. Use at your own discretion.</p>
       </div>
       <div class="footer-links">
@@ -3232,7 +3230,7 @@
 
   /* ── 6. Copy SHA-256 Checksum ─────────────────────────────────────────────── */
   const copyBtn = document.getElementById('copyHashBtn');
-  const fullHash = '3ae5ff78be1d97df6565abc042fead0bff6dc7792f7e2a0dcac525614ceec680';
+  const fullHash = '8c5e89a4d3ae752db4f21ef62b834e4dbc4b61996467aef958a107e84583c00a';
   copyBtn?.addEventListener('click', async () => {
     let copied = false;
     try {
