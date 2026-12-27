@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ETSUKO — External Precision for Windows</title>
-<meta name="description" content="Etsuko External v1.0.36 for Windows. Direct DX11 overlay rendering, velocity-predicted Silent Aim, ClientVersion-gated Fast Flags, and automated offset recovery.">
+<meta name="description" content="Etsuko External v1.0.37 for Windows. Direct DX11 overlay rendering, velocity-predicted Silent Aim, ClientVersion-gated Fast Flags, and automated offset recovery.">
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1734,7 +1734,7 @@
         <div class="hero-copy">
           <div class="release-chip">
             <span class="release-dot"></span>
-            <span>Official Release · v1.0.36</span>
+            <span>Official Release · v1.0.37</span>
           </div>
 
           <h2 class="hero-title">
@@ -1757,7 +1757,7 @@
           </div>
 
           <div class="hero-meta">
-            <span class="hero-meta-item"><strong>3.1 MB</strong> binary</span>
+            <span class="hero-meta-item"><strong>4.7 MB</strong> binary</span>
             <span class="hero-meta-item"><strong>Windows 10 / 11</strong> x64</span>
             <span class="hero-meta-item"><strong>DX11</strong> overlay</span>
           </div>
@@ -1778,7 +1778,7 @@
             </div>
             <div class="client-caption">
               <img src="logo.png" alt="" aria-hidden="true">
-              <span>ETSUKO EXTERNAL v1.0.36</span>
+              <span>ETSUKO EXTERNAL v1.0.37</span>
             </div>
             <div class="client-win-controls">
               <button type="button" class="sfx-icon-btn" id="sfxBtn" aria-pressed="true" aria-label="Toggle UI click sound" title="Toggle UI click sound">
@@ -1998,7 +1998,7 @@
               <div class="ui-group">
                 <div class="ui-group-head">
                   <span>Build Manifest</span>
-                  <span>v1.0.36</span>
+                  <span>v1.0.37</span>
                 </div>
                 <div class="ui-row">
                   <span class="ui-row-title">Memory API</span>
@@ -2014,7 +2014,7 @@
                 </div>
                 <div class="ui-row">
                   <span class="ui-row-title">Binary Footprint</span>
-                  <span class="ui-pill ui-pill--static">3.1 MB</span>
+                  <span class="ui-pill ui-pill--static">4.7 MB</span>
                 </div>
               </div>
             </div>
@@ -2128,11 +2128,11 @@
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                 </div>
                 <h3>Compact Binary Footprint</h3>
-                <p>Ships as a single 7.7 MB Windows installer without external runtime bloat, keeping CPU overhead minimal during long sessions.</p>
+                <p>Ships as a single 8.4 MB Windows installer without external runtime bloat, keeping CPU overhead minimal during long sessions.</p>
               </div>
               <div class="feature-spec">
                 <span>Installer</span>
-                <span>7.7 MB x64</span>
+                <span>8.4 MB x64</span>
               </div>
             </article>
           </div>
@@ -2186,10 +2186,25 @@
             <article class="changelog-item">
               <div class="cl-ver">
                 <div class="cl-tag">
-                  <span>v1.0.36</span>
+                  <span>v1.0.37</span>
                   <span class="cl-badge">Latest</span>
                 </div>
                 <span class="cl-date">Current Installer</span>
+              </div>
+              <ul class="cl-notes">
+                <li>ESP range fully unlocked: boxes no longer vanish around 250 studs - far targets stay visible all the way out to the range slider, behind walls too, and no more ghost boxes left behind when the camera pans.</li>
+                <li>Offset auto-fetch now pulls from three public dumps in order (paste-co, rbxoffsets, offsets.zip) with version-guarded parsing, so a new Roblox update self-heals without touching a setting.</li>
+                <li>Wallpaper controls unlocked and made predictable: custom images persist across presets and relaunches, clearing sticks, and Choose/Clear stay disabled while the shipped Etsuko wallpaper is selected.</li>
+                <li>Reliability fix for the "Connected but nothing works" state: the shell now waits for engine license verification before arming features and shows Authorizing until ready.</li>
+                <li>Mouse wheel no longer changes slider values; music player UI refreshed with a compact mini player.</li>
+              </ul>
+            </article>
+            <article class="changelog-item">
+              <div class="cl-ver">
+                <div class="cl-tag">
+                  <span>v1.0.36</span>
+                </div>
+                <span class="cl-date">Previous Build</span>
               </div>
               <ul class="cl-notes">
                 <li>ESP rebuilt for fast movement: boxes now carry a velocity lead pulled from the target's live physics velocity, so a sprinting player's box rides the model instead of trailing or blinking out - the "ESP disappears when it gets fast" report is fixed at the root.</li>
@@ -2249,11 +2264,11 @@
                   </div>
                   <div class="dl-spec">
                     <div class="dl-spec-k">Version</div>
-                    <div class="dl-spec-v">v1.0.36</div>
+                    <div class="dl-spec-v">v1.0.37</div>
                   </div>
                   <div class="dl-spec">
                     <div class="dl-spec-k">File Size</div>
-                    <div class="dl-spec-v">7.7 MB</div>
+                    <div class="dl-spec-v">8.4 MB</div>
                   </div>
                   <div class="dl-spec">
                     <div class="dl-spec-k">Target OS</div>
@@ -2262,14 +2277,14 @@
                 </div>
 
                 <div class="hash-box" style="margin-bottom: 20px;">
-                  <span class="hash-val" id="shaText" title="SHA-256 Checksum">SHA256: 949A73D38AC3E84A686DAF393C3379A111249547762E43F5969F32FF310D4FF9</span>
+                  <span class="hash-val" id="shaText" title="SHA-256 Checksum">SHA256: 1C53EB09A0C5F36C63E08617B1DA3C1D053378FC8F42A00EE54C21DD31A14B2A</span>
                   <button type="button" class="copy-btn" id="copyHashBtn">Copy SHA256</button>
                 </div>
               </div>
 
               <div class="hero-cta-row" style="margin-bottom: 0;">
                 <a class="btn-primary" href="setup/EtsukoSetup.exe" download>
-                  <span>Download Etsuko v1.0.36</span>
+                  <span>Download Etsuko v1.0.37</span>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
                   </svg>
@@ -2362,7 +2377,7 @@
   <footer class="footer">
     <div class="container footer-inner">
       <div>
-        <span>ETSUKO EXTERNAL · v1.0.36</span>
+        <span>ETSUKO EXTERNAL · v1.0.37</span>
         <p style="font-size:12px;color:var(--text-muted);margin-top:4px">Not affiliated with Roblox Corporation. Use at your own discretion.</p>
       </div>
       <div class="footer-links">
@@ -3230,7 +3245,7 @@
 
   /* ── 6. Copy SHA-256 Checksum ─────────────────────────────────────────────── */
   const copyBtn = document.getElementById('copyHashBtn');
-  const fullHash = '949A73D38AC3E84A686DAF393C3379A111249547762E43F5969F32FF310D4FF9';
+  const fullHash = '1C53EB09A0C5F36C63E08617B1DA3C1D053378FC8F42A00EE54C21DD31A14B2A';
   copyBtn?.addEventListener('click', async () => {
     let copied = false;
     try {
